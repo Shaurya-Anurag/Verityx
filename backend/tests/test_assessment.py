@@ -3,7 +3,17 @@ import os
 import unittest
 from unittest.mock import patch
 
+import httpx
+
 from app.main import assess
+
+
+VALID = {
+    "status": "current",
+    "summary": "The supplied evidence supports the claim.",
+    "freshness_score": 82,
+    "rationale": "The sources directly support the claim.",
+}
 
 
 class _FakeResponse:
@@ -18,8 +28,12 @@ class _FakeResponse:
 
 
 class _FakeAsyncClient:
+    payload = {"choices": [{"message": {"content": json.dumps(VALID)}}]}
+    timeout_seen = None
+    request_seen = None
+
     def __init__(self, *args, **kwargs):
-        self.timeout = kwargs.get("timeout")
+        type(self).timeout_seen = kwargs.get("timeout")
 
     async def __aenter__(self):
         return self
@@ -28,24 +42,28 @@ class _FakeAsyncClient:
         return False
 
     async def post(self, url, headers=None, json=None):
-        return _FakeResponse({
-            "choices": [{
-                "message": {
-                    "content": json_module.dumps({
-                        "status": "current",
-                        "summary": "The supplied evidence supports the claim.",
-                        "freshness_score": 82,
-                        "rationale": "The sources directly support the claim."
-                    })
-                }
-            }]
-        })
+        type(self).request_seen = json
+        return _FakeResponse(type(self).payload)
 
 
-json_module = json
+class _TimeoutAsyncClient(_FakeAsyncClient):
+    async def post(self, url, headers=None, json=None):
+        raise httpx.ReadTimeout("simulated gateway read timeout")
 
 
 class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        _FakeAsyncClient.payload = {"choices": [{"message": {"content": json.dumps(VALID)}}]}
+        _FakeAsyncClient.timeout_seen = None
+        _FakeAsyncClient.request_seen = None
+
+    def bifrost_env(self):
+        return {
+            "BIFROST_BASE_URL": "http://bifrost.test/v1",
+            "BIFROST_MODEL": "test-model",
+            "BIFROST_API_KEY": "test-key",
+        }
+
     async def test_without_bifrost_returns_retrieval_only_not_a_verdict(self):
         env = {
             "TAVILY_API_KEY": "test",
@@ -68,12 +86,7 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(result["freshness_score"])
 
     async def test_bifrost_response_obeys_assessment_contract(self):
-        env = {
-            "BIFROST_BASE_URL": "http://bifrost.test/v1",
-            "BIFROST_MODEL": "test-model",
-            "BIFROST_API_KEY": "test-key",
-        }
-        with patch.dict(os.environ, env, clear=True), patch("app.main.httpx.AsyncClient", _FakeAsyncClient):
+        with patch.dict(os.environ, self.bifrost_env(), clear=True), patch("app.main.httpx.AsyncClient", _FakeAsyncClient):
             result = await assess(
                 "A sufficiently long claim for testing.",
                 [{"title": "Official source", "content": "Supporting evidence"}],
@@ -84,6 +97,42 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["method"], "bifrost")
         self.assertEqual(result["freshness_score"], 82)
         self.assertTrue(result["rationale"])
+        self.assertEqual(_FakeAsyncClient.request_seen["max_tokens"], 700)
+        self.assertEqual(_FakeAsyncClient.timeout_seen.read, 240)
+
+    async def test_timeout_returns_explicit_safe_fallback(self):
+        with patch.dict(os.environ, self.bifrost_env(), clear=True), patch("app.main.httpx.AsyncClient", _TimeoutAsyncClient):
+            result = await assess("A sufficiently long claim for testing.", [{"title": "Source"}], None)
+
+        self.assertEqual(result["status"], "insufficient_evidence")
+        self.assertEqual(result["method"], "retrieval_only")
+        self.assertIn("timed out", result["rationale"])
+
+    async def test_malformed_json_returns_explicit_safe_fallback(self):
+        _FakeAsyncClient.payload = {"choices": [{"message": {"content": '{"status":"current","summary":"unfinished'}}]}
+        with patch.dict(os.environ, self.bifrost_env(), clear=True), patch("app.main.httpx.AsyncClient", _FakeAsyncClient):
+            result = await assess("A sufficiently long claim for testing.", [{"title": "Source"}], None)
+
+        self.assertEqual(result["status"], "insufficient_evidence")
+        self.assertIn("malformed or incomplete JSON", result["rationale"])
+
+    async def test_truncated_generation_is_detected_before_json_parsing(self):
+        _FakeAsyncClient.payload = {
+            "choices": [{"finish_reason": "length", "message": {"content": '{"status":"current"'}}]
+        }
+        with patch.dict(os.environ, self.bifrost_env(), clear=True), patch("app.main.httpx.AsyncClient", _FakeAsyncClient):
+            result = await assess("A sufficiently long claim for testing.", [{"title": "Source"}], None)
+
+        self.assertEqual(result["status"], "insufficient_evidence")
+        self.assertIn("output-token limit", result["rationale"])
+
+    async def test_empty_model_content_is_rejected(self):
+        _FakeAsyncClient.payload = {"choices": [{"message": {"content": ""}}]}
+        with patch.dict(os.environ, self.bifrost_env(), clear=True), patch("app.main.httpx.AsyncClient", _FakeAsyncClient):
+            result = await assess("A sufficiently long claim for testing.", [{"title": "Source"}], None)
+
+        self.assertEqual(result["status"], "insufficient_evidence")
+        self.assertIn("empty or non-text", result["rationale"])
 
 
 if __name__ == "__main__":
