@@ -50,6 +50,8 @@ def _bifrost_failure_reason(error):
   return "Bifrost returned malformed or incomplete JSON (JSONDecodeError)."
  if isinstance(error,ValueError) and "finish_reason=length" in str(error):
   return "Bifrost stopped generation at the output-token limit (finish_reason=length)."
+ if isinstance(error,ValueError) and "empty or non-text message content" in str(error):
+  return "Bifrost returned empty or non-text message content."
  if isinstance(error,KeyError):
   return f"Bifrost response is missing a required field ({error})."
  return f"Bifrost assessment failed ({type(error).__name__})."
