@@ -3,7 +3,6 @@ load_dotenv()
 import os,json,re,uuid,logging
 from datetime import datetime,timezone
 from contextlib import asynccontextmanager
-from typing import Optional
 import httpx
 from fastapi import FastAPI,HTTPException,UploadFile,File,Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,13 +41,30 @@ async def search(query,limit):
   ev.append({"title":x.get("title") or "Untitled source","url":x.get("url",""),"content":x.get("content",""),"score":x.get("score"),"published_date":x.get("published_date"),"source":x.get("url","").split("/")[2] if x.get("url") else "Unknown"})
  return ev,data.get("answer")
 
+def _bifrost_failure_reason(error):
+ if isinstance(error,httpx.TimeoutException):
+  return f"Bifrost request timed out before a complete response was received ({type(error).__name__})."
+ if isinstance(error,httpx.HTTPStatusError):
+  return f"Bifrost returned HTTP {error.response.status_code}."
+ if isinstance(error,json.JSONDecodeError):
+  return "Bifrost returned malformed or incomplete JSON (JSONDecodeError)."
+ if isinstance(error,ValueError) and "finish_reason=length" in str(error):
+  return "Bifrost stopped generation at the output-token limit (finish_reason=length)."
+ if isinstance(error,KeyError):
+  return f"Bifrost response is missing a required field ({error})."
+ return f"Bifrost assessment failed ({type(error).__name__})."
+
 async def assess(claim,evidence,answer):
  base=os.getenv("BIFROST_BASE_URL","").rstrip("/"); model=os.getenv("BIFROST_MODEL",""); key=os.getenv("BIFROST_API_KEY","")
  if base and model:
   prompt={"claim":claim,"search_answer":answer,"evidence":evidence}
-  system='You are Verityx, an evidence-first freshness verifier. Use only supplied evidence. Distinguish current, potentially_stale, contradicted, insufficient_evidence. Stale does not mean false. Contradicted requires credible direct conflict. Return JSON: status, summary, freshness_score (integer 0-100 or null), rationale. Score measures evidence freshness/coverage, never probability of truth. If unsure use insufficient_evidence.'
+  system='You are Verityx, an evidence-first freshness verifier. Use only supplied evidence. Distinguish current, potentially_stale, contradicted, insufficient_evidence. Stale does not mean false. Contradicted requires credible direct conflict. Return one complete JSON object with exactly: status, summary, freshness_score (integer 0-100 or null), rationale. Keep summary and rationale concise. Score measures evidence freshness/coverage, never probability of truth. If unsure use insufficient_evidence.'
   try:
-   async with httpx.AsyncClient(timeout=httpx.Timeout(180.0, connect=10.0)) as c:
+   timeout_seconds=float(os.getenv("BIFROST_TIMEOUT_SECONDS","240"))
+   max_tokens=int(os.getenv("BIFROST_MAX_TOKENS","700"))
+   if timeout_seconds<10 or not 128<=max_tokens<=2048:
+    raise ValueError("BIFROST_TIMEOUT_SECONDS must be >=10 and BIFROST_MAX_TOKENS must be 128..2048.")
+   async with httpx.AsyncClient(timeout=httpx.Timeout(timeout_seconds,connect=min(10.0,timeout_seconds))) as c:
     h={"Content-Type":"application/json"}
     if key:h["x-bf-vk"]=key
     r=await c.post(
@@ -57,23 +73,31 @@ async def assess(claim,evidence,answer):
      json={
       "model":model,
       "temperature":0.1,
-      "max_tokens":300,
+      "max_tokens":max_tokens,
       "response_format":{"type":"json_object"},
       "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(prompt)}]
      }
     )
-    r.raise_for_status(); obj=json.loads(r.json()["choices"][0]["message"]["content"])
+    r.raise_for_status()
+    payload=r.json()
+   choice=payload["choices"][0]
+   if choice.get("finish_reason")=="length":
+    raise ValueError("Bifrost stopped generation at the output-token limit (finish_reason=length).")
+   content=choice["message"]["content"]
+   if not isinstance(content,str) or not content.strip():
+    raise ValueError("Bifrost returned empty or non-text message content.")
+   obj=json.loads(content)
    validated=validate_assessment_payload(obj)
    return {**validated,"method":"bifrost"}
   except Exception as e:
    logger.exception("Bifrost assessment failed")
-   return {"status":"insufficient_evidence","summary":"Evidence was retrieved, but the configured Bifrost assessment failed. Review sources manually.","freshness_score":None,"rationale":str(e),"method":"retrieval_only"}
+   return {"status":"insufficient_evidence","summary":"Evidence was retrieved, but the configured Bifrost assessment failed. Review sources manually.","freshness_score":None,"rationale":_bifrost_failure_reason(e),"method":"retrieval_only"}
  if not evidence:return {"status":"insufficient_evidence","summary":"No evidence was retrieved. The claim remains unresolved.","freshness_score":None,"rationale":"No sources returned.","method":"retrieval_only"}
  return {"status":"insufficient_evidence","summary":"Evidence retrieved. Connect Bifrost to perform semantic comparison; keyword matching is deliberately not used as a truth test.","freshness_score":None,"rationale":"Tavily retrieval completed; semantic assessment is not configured.","method":"retrieval_only"}
 
 @app.get("/api/health")
 async def health():
- return {"status":"ok","service":"verityx-api","version":"0.2.0","integrations":{"tavily":bool(os.getenv("TAVILY_API_KEY")),"bifrost":bool(os.getenv("BIFROST_BASE_URL") and os.getenv("BIFROST_MODEL") and os.getenv("BIFROST_API_KEY"))},"database":"sqlite"}
+ return {"status":"ok","service":"verityx-api","version":"0.2.0","integrations":{"tavily":bool(os.getenv("TAVILY_API_KEY")),"bifrost":bool(os.getenv("BIFROST_BASE_URL") and os.getenv("BIFROST_MODEL"))},"database":"sqlite"}
 @app.post("/api/analyze")
 async def analyze(body:AnalyzeBody):
  ev,answer=await search(body.claim,body.max_results)
