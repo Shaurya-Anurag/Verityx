@@ -9,6 +9,7 @@ from fastapi import FastAPI,HTTPException,UploadFile,File,Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel,Field
 from .db import connect,init_db
+from .assessment_contract import validate_assessment_payload
 
 logger=logging.getLogger(__name__)
 
@@ -62,10 +63,8 @@ async def assess(claim,evidence,answer):
      }
     )
     r.raise_for_status(); obj=json.loads(r.json()["choices"][0]["message"]["content"])
-   if obj.get("status") not in ["current","potentially_stale","contradicted","insufficient_evidence"]: raise ValueError("Invalid status")
-   score=obj.get("freshness_score")
-   if score is not None: score=max(0,min(100,int(score)))
-   return {"status":obj["status"],"summary":str(obj.get("summary","Assessment completed")),"freshness_score":score,"rationale":str(obj.get("rationale","")),"method":"bifrost"}
+   validated=validate_assessment_payload(obj)
+   return {**validated,"method":"bifrost"}
   except Exception as e:
    logger.exception("Bifrost assessment failed")
    return {"status":"insufficient_evidence","summary":"Evidence was retrieved, but the configured Bifrost assessment failed. Review sources manually.","freshness_score":None,"rationale":str(e),"method":"retrieval_only"}
