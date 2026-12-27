@@ -140,3 +140,19 @@ matching source-dataset hashes, and a completed adjudication for every
 disagreement. It preserves both original labels and rationales separately from
 the final gold label. Output creation is exclusive; it never overwrites a prior
 dataset artifact.
+
+
+## Dataset quality audit
+
+Run the quality-control report before freezing or comparing a dataset:
+
+```bash
+python evaluation/dataset_quality.py evaluation/datasets/temporal_pilot_v0.1.json
+python evaluation/dataset_quality.py path/to/dataset.json --output evaluation/reports/dataset-quality.json
+```
+
+The report checks normalized duplicate claims, near-duplicate claim candidates,
+canonical source URL overlap across splits, domain overlap, missing capture
+timestamps and missing retrieval metadata. Exact duplicate claims crossing
+splits are errors; near-duplicates and same-source overlap are surfaced for
+human review. Domain overlap is informational, not automatically leakage.
