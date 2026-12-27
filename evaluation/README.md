@@ -125,3 +125,18 @@ agreement, label counts, sample size and disagreement cases. Agreement does not
 establish correctness. Preserve original annotations and adjudication separately;
 never overwrite independent labels with the adjudicated label. The current
 one-case pilot is not sufficient to estimate reliable inter-annotator agreement.
+
+
+After the third reviewer resolves every disagreement, finalize a new dataset
+without modifying the original input:
+
+```bash
+python evaluation/finalize_annotations.py evaluation/datasets/benchmark_v1.json evaluation/annotations/reviewer_1.jsonl evaluation/annotations/reviewer_2.jsonl --annotator-a reviewer_1 --annotator-b reviewer_2 --adjudication-queue evaluation/annotations/adjudication_queue.json --output evaluation/datasets/benchmark_v1_reviewed.json
+```
+
+Add `--freeze` only when the dataset is ready to become the frozen evaluation
+benchmark. The finalizer requires distinct annotator IDs, exact case-ID coverage,
+matching source-dataset hashes, and a completed adjudication for every
+disagreement. It preserves both original labels and rationales separately from
+the final gold label. Output creation is exclusive; it never overwrites a prior
+dataset artifact.
