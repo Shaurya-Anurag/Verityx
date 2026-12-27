@@ -133,6 +133,11 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["method"], "bifrost")
         self.assertEqual(result["freshness_score"], 82)
         self.assertTrue(result["rationale"])
+        self.assertEqual(result["execution_status"], "completed")
+        self.assertEqual(result["audit"]["provider"], "bifrost_openai_compatible")
+        self.assertEqual(result["audit"]["model"], "test-model")
+        self.assertEqual(len(result["audit"]["raw_response_sha256"]), 64)
+        self.assertEqual(result["audit"]["raw_response"], json.dumps(VALID))
         self.assertEqual(_FakeAsyncClient.request_seen["max_tokens"], 700)
         self.assertEqual(_FakeAsyncClient.timeout_seen.read, 240)
         request = _FakeAsyncClient.request_seen
@@ -147,7 +152,9 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
             result = await assess("A sufficiently long claim for testing.", [{"title": "Source"}], None)
 
         self.assertEqual(result["status"], "insufficient_evidence")
-        self.assertEqual(result["method"], "retrieval_only")
+        self.assertEqual(result["method"], "provider_error")
+        self.assertEqual(result["execution_status"], "provider_error")
+        self.assertEqual(result["audit"]["failure_type"], "ReadTimeout")
         self.assertIn("timed out", result["rationale"])
 
     async def test_malformed_json_returns_explicit_safe_fallback(self):
@@ -166,6 +173,7 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
             result = await assess("A sufficiently long claim for testing.", [{"title": "Source"}], None)
 
         self.assertEqual(result["status"], "insufficient_evidence")
+        self.assertEqual(result["execution_status"], "provider_error")
         self.assertIn("output-token limit", result["rationale"])
 
     async def test_empty_model_content_is_rejected(self):
@@ -174,6 +182,7 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
             result = await assess("A sufficiently long claim for testing.", [{"title": "Source"}], None)
 
         self.assertEqual(result["status"], "insufficient_evidence")
+        self.assertEqual(result["execution_status"], "provider_error")
         self.assertIn("empty or non-text", result["rationale"])
 
 
