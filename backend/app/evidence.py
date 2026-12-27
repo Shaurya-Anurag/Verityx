@@ -61,7 +61,7 @@ def _split_complete_passages(content: str) -> list[tuple[str, str]]:
         # Split only where a sentence-ending mark is followed by a likely sentence
         # start. In particular, "Oct. 7, 2025" stays intact because "7" is not
         # treated as a sentence start.
-        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z#*\[\\"'“‘(])", line)
+        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z#*(])", line)
         for part in parts:
             part = part.strip()
             if part:
