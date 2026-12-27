@@ -94,9 +94,9 @@ def extract_case(
                 if key in body
             }
             if not isinstance(content, str) or not content.strip():
-                raise ValueError("Ollama returned empty or non-text message.content")
+                raise _InvalidModelResponse("Ollama returned empty or non-text message.content")
             if body.get("done_reason") == "length":
-                raise ValueError("generation truncated (done_reason=length)")
+                raise _InvalidModelResponse("generation truncated (done_reason=length)")
             try:
                 parsed = json.loads(content)
             except (json.JSONDecodeError, TypeError) as exc:
