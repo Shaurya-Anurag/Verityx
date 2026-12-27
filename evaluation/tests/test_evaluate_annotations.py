@@ -97,6 +97,21 @@ class AnnotationAgreementTests(unittest.TestCase):
         self.assertEqual(queue["cases"][0]["evidence_snapshot"], case["evidence_snapshot"])
         self.assertIsNone(queue["cases"][0]["adjudicated_label"])
 
+    def test_adjudication_queue_accepts_pre_annotation_dataset(self):
+        dataset_path = Path(__file__).resolve().parents[1] / "datasets" / "temporal_pilot_v0.1.json"
+        import copy
+        dataset = copy.deepcopy(json.loads(dataset_path.read_text(encoding="utf-8")))
+        for case in dataset["cases"]:
+            case.pop("gold_status", None)
+            case.pop("annotation", None)
+        from evaluation.dataset_manifest import dataset_sha256
+        digest = dataset_sha256(dataset)
+        case_id = dataset["cases"][0]["id"]
+        first = {case_id: {"label": "current", "rationale": "A", "dataset_sha256": digest}}
+        second = {case_id: {"label": "contradicted", "rationale": "B", "dataset_sha256": digest}}
+        queue = build_adjudication_queue(dataset, agreement_report(first, second), first, second)
+        self.assertEqual(queue["disagreement_count"], 1)
+
     def test_adjudication_queue_rejects_different_dataset_snapshot(self):
         dataset_path = Path(__file__).resolve().parents[1] / "datasets" / "temporal_pilot_v0.1.json"
         dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
