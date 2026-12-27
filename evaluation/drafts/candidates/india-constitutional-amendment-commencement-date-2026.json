@@ -39,5 +39,16 @@
     "origin": "official_government_source_review",
     "collected_on": "2026-12-28",
     "notes": "Unlabeled adversarial temporal candidate designed to distinguish ratification date from statutory commencement date. Gazette is the controlling commencement notification. Gazette and PIB are official government sources, not independent publishers. Verify underlying Act identity and exact source capture before annotation."
+  },
+  "claim_family": "legislative_timeline",
+  "difficulty_tags": [
+    "ratification-vs-assent-vs-commencement",
+    "gazette-primary-source"
+  ],
+  "source_review": {
+    "status": "verified",
+    "reviewed_on": "2026-12-28",
+    "method": "manual_primary_source_reopen",
+    "notes": "Gazette S.O. 6787(E) appoints 12 December 2026 as commencement. PIB chronology distinguishes ratification completed 10 December from presidential assent on 12 December. The claim's 10 December date confuses ratification with commencement."
   }
 }
