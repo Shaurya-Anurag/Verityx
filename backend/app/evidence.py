@@ -20,15 +20,15 @@ _MONTHS = (
 )
 _MONTH_PATTERN = "|".join(_MONTHS)
 _DATE_PATTERN = re.compile(
-    rf"\\b(?:19|20)\\d{{2}}\\b|\\b(?:{_MONTH_PATTERN})[a-z]*\\.?\\s+\\d{{1,2}}(?:,?\\s+(?:19|20)\\d{{2}})?",
+    rf"\b(?:19|20)\d{{2}}\b|\b(?:{_MONTH_PATTERN})[a-z]*\.?\s+\d{{1,2}}(?:,?\s+(?:19|20)\d{{2}})?",
     re.IGNORECASE,
 )
 _MILESTONE_PATTERN = re.compile(
-    r"\\b(?:development begins|development start|alpha|beta|release candidate|"
-    r"final|stable|first released|release date|maintenance release|security release)\\b",
+    r"\b(?:development begins|development start|alpha|beta|release candidate|"
+    r"final|stable|first released|release date|maintenance release|security release)\b",
     re.IGNORECASE,
 )
-_HEADING_PATTERN = re.compile(r"^#{1,6}\\s+(.+)$")
+_HEADING_PATTERN = re.compile(r"^#{1,6}\s+(.+)$")
 
 
 def _terms(text: str) -> set[str]:
@@ -44,7 +44,7 @@ def _split_complete_passages(content: str) -> list[tuple[str, str]]:
     passages: list[tuple[str, str]] = []
     section = ""
     for raw_line in content.splitlines():
-        line = re.sub(r"\\s+", " ", raw_line).strip()
+        line = re.sub(r"\s+", " ", raw_line).strip()
         if not line:
             continue
 
@@ -54,14 +54,14 @@ def _split_complete_passages(content: str) -> list[tuple[str, str]]:
             continue
 
         # Markdown table rows and bullets are semantic units; do not sentence-split.
-        if "|" in line or re.match(r"^(?:[-*+] |\\d+[.)] )", line):
+        if "|" in line or re.match(r"^(?:[-*+] |\d+[.)] )", line):
             passages.append((section, line))
             continue
 
         # Split only where a sentence-ending mark is followed by a likely sentence
         # start. In particular, "Oct. 7, 2025" stays intact because "7" is not
         # treated as a sentence start.
-        parts = re.split(r"(?<=[.!?])\\s+(?=[A-Z#*\\[\\\"'“‘(])", line)
+        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z#*\[\\"'“‘(])", line)
         for part in parts:
             part = part.strip()
             if part:
