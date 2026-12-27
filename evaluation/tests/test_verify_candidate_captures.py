@@ -44,7 +44,7 @@ class VerifyCandidateCapturesTests(unittest.TestCase):
             with patch("evaluation.verify_candidate_captures.ROOT", root):
                 report = verify_source(source, candidate_id, root / "evaluation/source_snapshots")
             self.assertTrue(report["valid"], report)
-            self.assertEqual(report["passages"], [{"index": 0, "matched": True}])
+            self.assertEqual(report["passages"], [{"index": 0, "matched": True, "match_mode": "exact"}])
 
     def test_detects_raw_snapshot_tampering(self):
         with tempfile.TemporaryDirectory() as tmp:
