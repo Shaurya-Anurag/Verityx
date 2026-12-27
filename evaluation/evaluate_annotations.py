@@ -55,6 +55,8 @@ def agreement_report(
     annotator_a: str = "annotator_a",
     annotator_b: str = "annotator_b",
 ) -> dict[str, Any]:
+    if not annotator_a.strip() or not annotator_b.strip() or annotator_a.strip() == annotator_b.strip():
+        raise ValueError("two distinct, non-empty annotator IDs are required")
     if set(first) != set(second):
         missing_b = sorted(set(first) - set(second))
         missing_a = sorted(set(second) - set(first))
