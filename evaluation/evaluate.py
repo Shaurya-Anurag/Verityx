@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -116,11 +117,58 @@ def evaluate(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def bootstrap_confidence_intervals(
+    records: list[dict[str, Any]],
+    *,
+    n_bootstrap: int = 2000,
+    confidence: float = 0.95,
+    seed: int = 20261228,
+) -> dict[str, Any]:
+    """Percentile bootstrap intervals resampling independent case IDs."""
+    if not records:
+        raise ValueError("Cannot bootstrap an empty record set.")
+    if n_bootstrap < 100:
+        raise ValueError("n_bootstrap must be at least 100.")
+    if not 0 < confidence < 1:
+        raise ValueError("confidence must be between 0 and 1.")
+    rng = random.Random(seed)
+    n = len(records)
+    accuracy_values: list[float] = []
+    macro_f1_values: list[float] = []
+    for _ in range(n_bootstrap):
+        sample = [records[rng.randrange(n)] for _ in range(n)]
+        metrics = evaluate(sample)
+        accuracy_values.append(metrics["accuracy"])
+        macro_f1_values.append(metrics["macro_f1"])
+
+    def interval(values: list[float]) -> dict[str, float]:
+        ordered = sorted(values)
+        alpha = (1 - confidence) / 2
+        low_index = max(0, min(len(ordered) - 1, int(alpha * len(ordered))))
+        high_index = max(0, min(len(ordered) - 1, int((1 - alpha) * len(ordered)) - 1))
+        return {"lower": ordered[low_index], "upper": ordered[high_index]}
+
+    return {
+        "method": "percentile bootstrap over case IDs",
+        "confidence": confidence,
+        "replicates": n_bootstrap,
+        "seed": seed,
+        "accuracy": interval(accuracy_values),
+        "macro_f1": interval(macro_f1_values),
+        "warning": (
+            "Intervals are descriptive only and unreliable for very small samples; "
+            "bootstrap cannot compensate for unrepresentative or dependent cases."
+        ),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("predictions", type=Path, help="Labelled prediction JSONL")
     args = parser.parse_args()
-    report = evaluate(load_records(args.predictions))
+    records = load_records(args.predictions)
+    report = evaluate(records)
+    report["bootstrap_confidence_intervals"] = bootstrap_confidence_intervals(records)
     print(json.dumps(report, indent=2, sort_keys=True))
 
 
