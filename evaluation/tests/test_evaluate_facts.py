@@ -23,7 +23,10 @@ class FactScoringTests(unittest.TestCase):
         r=score_fact_sets([self.fact()],[self.fact(),self.fact()])
         self.assertEqual((r["true_positive"],r["false_positive"]),(1,1))
     def test_missing_field_rejected(self):
-        with self.assertRaisesRegex(ValueError,"fact.value"): score_fact_sets([{"source_id":"S1"}],[])
+        incomplete = self.fact()
+        del incomplete["value"]
+        with self.assertRaisesRegex(ValueError,"fact.value"):
+            score_fact_sets([incomplete],[])
     def test_failures_excluded_from_semantic_metrics(self):
         d={"dataset_id":"pilot","cases":[
             {"id":"a","annotation":{"gold_facts":[self.fact()]}},
