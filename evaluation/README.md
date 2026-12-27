@@ -28,11 +28,11 @@ python evaluation/evaluate.py evaluation/predictions.jsonl
 ```
 
 The report includes:
-- overall accuracy (abstentions count as not correct);
+- overall accuracy across all four labels (`insufficient_evidence` is a valid class);
 - macro-F1 and per-class precision/recall/F1;
 - confusion matrix;
-- abstention rate and coverage;
-- accuracy among non-abstained cases.
+- `insufficient_evidence` rate and decisive coverage (share of predictions not labelled `insufficient_evidence`);
+- accuracy among decisive predictions. Interpret this alongside the full four-class accuracy; selective accuracy alone can hide excessive abstention.
 
 Do not report only accuracy: class imbalance can conceal poor contradiction
 detection. Compare runs on the same frozen cases and disclose dataset size,
