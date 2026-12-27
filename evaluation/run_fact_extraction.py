@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Run reproducible source-grounded fact extraction against evidence snapshots.
+
+This runner uses Ollama's native /api/chat endpoint. It keeps raw responses,
+validated facts, execution/validation failures, and performance metadata in
+JSONL. Existing output files are never overwritten.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from evaluation.fact_extraction import (
+    FACT_EXTRACTION_JSON_SCHEMA,
+    FACT_EXTRACTION_PROMPT_VERSION,
+    build_fact_extraction_messages,
+    build_fact_extraction_sources,
+    validate_extracted_facts,
+)
+from evaluation.validate_dataset import validate_dataset
+
+
+def extract_case(
+    client: httpx.Client,
+    case: dict[str, Any],
+    *,
+    endpoint: str,
+    model: str,
+    timeout_seconds: float,
+    temperature: float,
+    max_tokens: int,
+) -> dict[str, Any]:
+    """Extract and validate facts for one case; preserve failures as records."""
+    started = time.perf_counter()
+    sources = build_fact_extraction_sources(case)
+    messages = build_fact_extraction_messages(case["claim"], sources)
+    record: dict[str, Any] = {
+        "id": case["id"],
+        "execution_status": "provider_error",
+        "validation_status": "not_run",
+        "model": model,
+        "provider": "ollama_native",
+        "endpoint": endpoint,
+        "prompt_version": FACT_EXTRACTION_PROMPT_VERSION,
+        "schema_version": "fact_extraction_schema_v1",
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+        "source_count": len(sources),
+        "raw_response": None,
+        "extracted_facts": None,
+        "error_type": None,
+        "error": None,
+    }
+    payload = {
+        "model": model,
+        "messages": messages,
+        "format": FACT_EXTRACTION_JSON_SCHEMA,
+        "think": False,
+        "stream": False,
+        "options": {"temperature": temperature, "num_predict": max_tokens},
+    }
+    try:
+        response = client.post(endpoint, json=payload, timeout=timeout_seconds)
+        response.raise_for_status()
+    except (httpx.HTTPError, OSError) as exc:
+        record.update(error_type="provider_error", error=f"{type(exc).__name__}: {exc}")
+    else:
+        try:
+            body = response.json()
+            message = body.get("message")
+            content = message.get("content") if isinstance(message, dict) else None
+            record["raw_response"] = content
+            record["ollama"] = {
+                key: body.get(key)
+                for key in (
+                    "model", "created_at", "done_reason", "total_duration",
+                    "load_duration", "prompt_eval_count", "prompt_eval_duration",
+                    "eval_count", "eval_duration",
+                )
+                if key in body
+            }
+            if not isinstance(content, str) or not content.strip():
+                raise ValueError("Ollama returned empty or non-text message.content")
+            if body.get("done_reason") == "length":
+                raise ValueError("generation truncated (done_reason=length)")
+            parsed = json.loads(content)
+            validated = validate_extracted_facts(parsed, sources)
+            record.update(
+                execution_status="completed",
+                validation_status="passed",
+                extracted_facts=validated["facts"],
+            )
+        except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+            record.update(
+                execution_status="completed",
+                validation_status="failed",
+                error_type="invalid_response",
+                error=f"{type(exc).__name__}: {exc}",
+            )
+        except Exception as exc:
+            # Pydantic validation and deterministic grounding failures are not
+            # provider outages; retain the raw output for diagnosis.
+            record.update(
+                execution_status="completed",
+                validation_status="failed",
+                error_type="validation_error",
+                error=f"{type(exc).__name__}: {exc}",
+            )
+    record["latency_seconds"] = round(time.perf_counter() - started, 4)
+    return record
+
+
+def run_dataset(
+    dataset: dict[str, Any],
+    output: Path,
+    *,
+    endpoint: str,
+    model: str,
+    timeout_seconds: float = 300.0,
+    temperature: float = 0.1,
+    max_tokens: int = 700,
+) -> list[dict[str, Any]]:
+    if output.exists():
+        raise FileExistsError(f"Refusing to overwrite existing run: {output}")
+    if not endpoint.startswith(("http://", "https://")):
+        raise ValueError("endpoint must be an HTTP(S) URL")
+    if not model.strip():
+        raise ValueError("model must be non-empty")
+    if timeout_seconds <= 0 or not 0 <= temperature <= 2 or not 1 <= max_tokens <= 8192:
+        raise ValueError("invalid timeout, temperature, or max_tokens")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    records = []
+    # Exclusive create prevents accidental replacement of previous evidence.
+    with output.open("x", encoding="utf-8", newline="\n") as handle:
+        with httpx.Client() as client:
+            for case in dataset["cases"]:
+                record = extract_case(
+                    client, case, endpoint=endpoint, model=model,
+                    timeout_seconds=timeout_seconds, temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+                records.append(record)
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+                handle.flush()
+    completed = sum(row["execution_status"] == "completed" for row in records)
+    passed = sum(row["validation_status"] == "passed" for row in records)
+    print(
+        f"Wrote {len(records)} records to {output}; completed={completed}; "
+        f"grounding_passed={passed}; failures={len(records) - passed}"
+    )
+    return records
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dataset", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--endpoint", default="http://localhost:11434/api/chat")
+    parser.add_argument("--model", default="qwen3:4b")
+    parser.add_argument("--timeout", type=float, default=300.0)
+    parser.add_argument("--temperature", type=float, default=0.1)
+    parser.add_argument("--max-tokens", type=int, default=700)
+    parser.add_argument(
+        "--allow-pilot", action="store_true",
+        help="Permit development/pilot datasets; this does not make them benchmarks.",
+    )
+    args = parser.parse_args()
+    dataset = json.loads(args.dataset.read_text(encoding="utf-8"))
+    errors = validate_dataset(dataset)
+    if errors:
+        raise SystemExit("Invalid dataset: " + "; ".join(errors))
+    if dataset.get("status") != "frozen" and not args.allow_pilot:
+        raise SystemExit("Dataset is not frozen. Pass --allow-pilot for development runs.")
+    run_dataset(
+        dataset, args.output, endpoint=args.endpoint, model=args.model,
+        timeout_seconds=args.timeout, temperature=args.temperature,
+        max_tokens=args.max_tokens,
+    )
+
+
+if __name__ == "__main__":
+    main()
