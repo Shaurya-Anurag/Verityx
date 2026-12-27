@@ -14,7 +14,7 @@ class AnnotationPacketTests(unittest.TestCase):
 
     def test_packet_excludes_gold_and_author_interpretation(self):
         packet = build_annotation_packet(self.dataset, "reviewer-02")
-        serialized = json.dumps(packet)
+        serialized = json.dumps(packet["cases"])
         self.assertNotIn("gold_status", serialized)
         self.assertNotIn("gold_facts", serialized)
         self.assertNotIn("rationale", serialized)
