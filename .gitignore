@@ -10,3 +10,6 @@ __pycache__/
 backend/verityx.db
 backend/verityx.db-shm
 backend/verityx.db-wal
+
+# Raw source captures are local immutable research artifacts
+evaluation/source_snapshots/
