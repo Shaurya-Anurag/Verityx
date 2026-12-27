@@ -19,6 +19,11 @@ def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
     for field in ("dataset_id", "version", "status", "cases"):
         if field not in payload:
             errors.append(f"missing dataset field: {field}")
+    for field in ("dataset_id", "version", "status"):
+        if field in payload and (not isinstance(payload[field], str) or not payload[field].strip()):
+            errors.append(f"dataset.{field} must be a non-empty string")
+    if payload.get("status") not in {"development", "pilot_not_benchmark", "frozen"}:
+        errors.append("dataset.status must be development, pilot_not_benchmark, or frozen")
     cases = payload.get("cases")
     if not isinstance(cases, list) or not cases:
         return errors + ["cases must be a non-empty array"]
@@ -47,8 +52,12 @@ def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
         annotation = case.get("annotation")
         if not isinstance(annotation, dict) or not str(annotation.get("rationale", "")).strip():
             errors.append(f"{prefix}.annotation.rationale is required")
-        elif require_reviewed and annotation.get("annotator_count", 0) < 2:
-            errors.append(f"{prefix} has not received independent two-annotator review")
+        else:
+            annotator_count = annotation.get("annotator_count")
+            if not isinstance(annotator_count, int) or isinstance(annotator_count, bool) or annotator_count < 1:
+                errors.append(f"{prefix}.annotation.annotator_count must be a positive integer")
+            elif require_reviewed and annotator_count < 2:
+                errors.append(f"{prefix} has not received independent two-annotator review")
 
         sources = case.get("evidence_snapshot")
         if not isinstance(sources, list) or not sources:
@@ -75,6 +84,38 @@ def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
                 not isinstance(p, str) or not p.strip() for p in passages
             ):
                 errors.append(f"{sp}.passages must contain non-empty strings")
+
+        if isinstance(annotation, dict) and "gold_facts" in annotation:
+            gold_facts = annotation["gold_facts"]
+            if not isinstance(gold_facts, list):
+                errors.append(f"{prefix}.annotation.gold_facts must be an array")
+            else:
+                source_text = {}
+                for source in sources:
+                    if isinstance(source, dict) and isinstance(source.get("source_id"), str):
+                        passages = source.get("passages")
+                        if isinstance(passages, list) and all(isinstance(p, str) for p in passages):
+                            source_text[source["source_id"]] = "\n".join(passages)
+                required_fact_fields = ("source_id", "subject", "event_type", "predicate", "value", "quote")
+                seen_facts = set()
+                for fact_index, fact in enumerate(gold_facts):
+                    fp = f"{prefix}.annotation.gold_facts[{fact_index}]"
+                    if not isinstance(fact, dict):
+                        errors.append(f"{fp} must be an object")
+                        continue
+                    for field in required_fact_fields:
+                        if not isinstance(fact.get(field), str) or not fact[field].strip():
+                            errors.append(f"{fp}.{field} must be a non-empty string")
+                    sid, quote = fact.get("source_id"), fact.get("quote")
+                    if isinstance(sid, str) and sid not in source_text:
+                        errors.append(f"{fp}.source_id references an unknown evidence source")
+                    elif isinstance(sid, str) and isinstance(quote, str) and quote and quote not in source_text[sid]:
+                        errors.append(f"{fp}.quote is not a verbatim substring of its evidence source")
+                    identity = tuple(fact.get(field) for field in required_fact_fields[:5])
+                    if all(isinstance(value, str) and value.strip() for value in identity):
+                        if identity in seen_facts:
+                            errors.append(f"{fp} duplicates an earlier gold fact")
+                        seen_facts.add(identity)
 
         provenance = case.get("provenance")
         if not isinstance(provenance, dict) or not str(provenance.get("origin", "")).strip():
