@@ -56,3 +56,4 @@ jobs:
       - run: python evaluation/run_experiment.py --help
       - run: python evaluation/run_fact_extraction.py --help
       - run: python evaluation/evaluate_facts.py --help
+      - run: python evaluation/evaluate_temporal.py --help
