@@ -51,6 +51,16 @@ class CandidateAuditTests(unittest.TestCase):
             self.assertEqual(report["candidate_count"], 2)
             self.assertEqual(report["invalid_count"], 1)
 
+    def test_related_subdomains_are_not_counted_as_independent_domains(self):
+        item = candidate()
+        item["evidence_snapshot"][0]["url"] = "https://www.python.org/releases"
+        item["evidence_snapshot"][1]["url"] = "https://peps.python.org/pep"
+        report = audit_candidate(item)
+        self.assertTrue(report["valid"])
+        self.assertEqual(report["unique_source_domains"], 2)
+        self.assertEqual(report["unique_registrable_domains_heuristic"], 1)
+        self.assertTrue(any("registrable-domain" in warning for warning in report["warnings"]))
+
 
 if __name__ == "__main__":
     unittest.main()
