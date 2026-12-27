@@ -64,12 +64,12 @@ def _compact_evidence_for_assessment(claim,evidence,max_chars_per_source=900):
  compact=[]
  for index,source in enumerate(evidence,1):
   content=str(source.get("content") or "")
-  lines=[line.strip() for line in re.split(r"(?<=[.!?])\\s+|\\n+",content) if line.strip()]
+  lines=[line.strip() for line in re.split(r"(?<=[.!?])\s+|\n+",content) if line.strip()]
   ranked=[]
   for position,line in enumerate(lines):
    terms={t.lower() for t in re.findall(r"[a-zA-Z0-9.]+",line) if len(t)>1}-stop
    overlap=len(claim_terms & terms)
-   temporal=len(re.findall(r"\\b(?:19|20)\\d{2}\\b|\\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\b",line,re.I))
+   temporal=len(re.findall(r"\b(?:19|20)\d{2}\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b",line,re.I))
    milestone=bool(re.search(r"final|stable|alpha|beta|release candidate|first released|release date|正式リリース|正式版",line,re.I))
    score=overlap*3+temporal*2+(2 if milestone else 0)
    if score: ranked.append((score,position,line))
@@ -160,7 +160,7 @@ async def health():
 async def analyze(body:AnalyzeBody):
  ev,answer=await search(body.claim,body.max_results)
  result=await assess(body.claim,ev,answer)
- claims=[s.strip() for s in re.split(r"(?<=[.!?])\\s+",body.claim) if len(s.strip())>12][:8] or [body.claim]
+ claims=[s.strip() for s in re.split(r"(?<=[.!?])\s+",body.claim) if len(s.strip())>12][:8] or [body.claim]
  ident=str(uuid.uuid4()); created=now()
  with connect() as d:
   d.execute("INSERT INTO analyses VALUES(?,?,?,?,?,?,?,?,?,?)",(ident,body.claim,result["status"],result["summary"],result["freshness_score"],created,json.dumps(ev),json.dumps(claims),result["method"],result["rationale"]))
