@@ -47,10 +47,21 @@ def _norm(value: str) -> str:
     return " ".join(re.sub(r"[^\w]+", " ", value).split())
 
 def _event_family(value: str) -> str | None:
-    value = _norm(value)
-    if any(word in value.split() for word in ("alpha", "beta", "rc", "candidate", "development")):
-        return "pre_release"
-    if any(word in value.split() for word in ("release", "released", "releases", "releasing", "final", "stable")):
+    """Classify event milestones conservatively; related milestones are not interchangeable."""
+    tokens = set(_norm(value).split())
+    if "development" in tokens:
+        return "development"
+    if "alpha" in tokens:
+        return "alpha"
+    if "beta" in tokens:
+        return "beta"
+    if tokens.intersection({"rc", "candidate"}) or "release candidate" in _norm(value):
+        return "release_candidate"
+    if "maintenance" in tokens:
+        return "maintenance_release"
+    if "security" in tokens:
+        return "security_release"
+    if tokens.intersection({"release", "released", "releases", "releasing", "final", "stable"}):
         return "release"
     return None
 
