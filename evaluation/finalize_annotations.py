@@ -76,6 +76,7 @@ def finalize_dataset(
 
     result = copy.deepcopy(dataset)
     result["status"] = "frozen" if freeze else "pilot_not_benchmark"
+    result["annotation_stage"] = "reviewed"
     result["annotation_review"] = {
         "method": "two_independent_annotators_with_adjudication",
         "annotators": [annotator_a.strip(), annotator_b.strip()],
