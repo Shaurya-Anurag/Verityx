@@ -147,7 +147,7 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("CONTRADICTS", request["messages"][0]["content"])
         self.assertNotIn("search_answer", json.loads(request["messages"][1]["content"]))
 
-    async def test_timeout_returns_explicit_safe_fallback(self):
+    async def test_timeout_is_provider_failure_not_semantic_abstention(self):
         with patch.dict(os.environ, self.bifrost_env(), clear=True), patch("app.main.httpx.AsyncClient", _TimeoutAsyncClient):
             result = await assess("A sufficiently long claim for testing.", [{"title": "Source"}], None)
 
@@ -157,7 +157,7 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["audit"]["failure_type"], "ReadTimeout")
         self.assertIn("timed out", result["rationale"])
 
-    async def test_malformed_json_returns_explicit_safe_fallback(self):
+    async def test_malformed_json_is_provider_failure(self):
         _FakeAsyncClient.payload = {"choices": [{"message": {"content": '{"status":"current","summary":"unfinished'}}]}
         with patch.dict(os.environ, self.bifrost_env(), clear=True), patch("app.main.httpx.AsyncClient", _FakeAsyncClient):
             result = await assess("A sufficiently long claim for testing.", [{"title": "Source"}], None)
