@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from evaluation.dataset_manifest import dataset_sha256
+from evaluation.finalize_annotations import finalize_dataset
 from evaluation.score_run import build_report, join_gold_and_predictions, load_predictions
 
 
@@ -10,10 +12,12 @@ class ScoreRunTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         path = Path(__file__).resolve().parents[1] / "datasets" / "temporal_pilot_v0.1.json"
-        cls.dataset = json.loads(path.read_text(encoding="utf-8"))
-        cls.dataset["status"] = "frozen"
-        cls.dataset["cases"][0]["annotation"]["annotator_count"] = 2
-        cls.case_id = cls.dataset["cases"][0]["id"]
+        source_dataset = json.loads(path.read_text(encoding="utf-8"))
+        cls.case_id = source_dataset["cases"][0]["id"]
+        digest = dataset_sha256(source_dataset)
+        first = {cls.case_id: {"label": "contradicted", "rationale": "A", "dataset_sha256": digest}}
+        second = {cls.case_id: {"label": "contradicted", "rationale": "B", "dataset_sha256": digest}}
+        cls.dataset = finalize_dataset(source_dataset, first, second, annotator_a="reviewer_a", annotator_b="reviewer_b", freeze=True)
 
     def test_final_scoring_rejects_unreviewed_dataset(self):
         data = json.loads(json.dumps(self.dataset))
