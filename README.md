@@ -43,6 +43,10 @@ uvicorn app.main:app --reload --port 8030
 
 API docs: `http://127.0.0.1:8030/docs`.
 
+## Evaluation
+
+A provider-independent classification metrics harness is available in `evaluation/`. See [`evaluation/README.md`](evaluation/README.md) for the JSONL prediction format and metrics. No benchmark accuracy is claimed until a labelled, frozen dataset has been created and evaluated.
+
 ## Validation
 
 From `backend/`:
