@@ -39,5 +39,16 @@
     "origin": "official_source_candidate_collection",
     "collected_on": "2026-12-28",
     "notes": "Unlabeled candidate only. Announcement and documentation belong to the Django project and should not be treated as independent publishers. Verify exact passages and record capture timestamp during formal snapshotting."
+  },
+  "claim_family": "software_release",
+  "difficulty_tags": [
+    "announcement-vs-documentation",
+    "same-publisher"
+  ],
+  "source_review": {
+    "status": "verified",
+    "reviewed_on": "2026-12-28",
+    "method": "manual_primary_source_reopen",
+    "notes": "The announcement states Django 6.0 was released and is dated 3 December 2025; release notes show the same date. Both are Django-project sources, not independent publishers."
   }
 }
