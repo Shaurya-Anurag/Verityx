@@ -9,7 +9,7 @@
     {
       "source_id": "S1",
       "title": "Post Incident Review (PIR) – Azure Storage and dependent services – Failures and unavailability in multiple regions",
-      "url": "https://azure.status.microsoft/en-us/statushistoryapi/?page=1&regionSlug=all&serviceSlug=all&shdrefreshflag=true&startDate=all",
+      "url": "https://azure.status.microsoft/status/history/?trackingId=YG6T-SK8",
       "domain": "azure.status.microsoft",
       "captured_at": null,
       "passages": [
@@ -28,5 +28,17 @@
     "origin": "official_vendor_status_review",
     "collected_on": "2026-12-28",
     "notes": "Unlabeled candidate. Single vendor-authored post-incident review; no independent corroborating publisher. Verify exact claim scope and archive capture before annotation."
+  },
+  "claim_family": "incident_impact",
+  "difficulty_tags": [
+    "regional-scope",
+    "incident-window",
+    "vendor-self-report"
+  ],
+  "source_review": {
+    "status": "verified",
+    "reviewed_on": "2026-12-28",
+    "method": "manual_primary_source_reopen",
+    "notes": "Microsoft status history entry reviewed. The 57-region impact statement and incident window match the claim; this is a single vendor-authored source, not independent corroboration."
   }
 }
