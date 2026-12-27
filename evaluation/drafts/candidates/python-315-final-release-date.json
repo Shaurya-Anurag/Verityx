@@ -38,5 +38,16 @@
     "origin": "official_source_candidate_collection",
     "collected_on": "2026-12-28",
     "notes": "Unlabeled candidate only. Source pages are maintained by the Python project; they are not independent publishers. Verify exact passages and record capture timestamp during formal snapshotting."
+  },
+  "claim_family": "software_release",
+  "difficulty_tags": [
+    "final-vs-prerelease",
+    "same-project-sources"
+  ],
+  "source_review": {
+    "status": "verified",
+    "reviewed_on": "2026-12-28",
+    "method": "manual_primary_source_reopen",
+    "notes": "Python release page confirms 9 October 2026 and stable status; PEP 790 lists the actual final date. Both sources are Python-project publications, not independent publishers."
   }
 }
