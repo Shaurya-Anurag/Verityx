@@ -49,7 +49,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r backend/requirements.txt
-      - run: python -m unittest discover -s evaluation/tests -v
       - run: python evaluation/evaluate.py --help
       - run: python evaluation/validate_dataset.py evaluation/datasets/temporal_pilot_v0.1.json
       - run: python -m unittest discover -s evaluation/tests -v
@@ -57,3 +56,4 @@ jobs:
       - run: python evaluation/run_fact_extraction.py --help
       - run: python evaluation/evaluate_facts.py --help
       - run: python evaluation/evaluate_temporal.py --help
+      - run: python -m compileall -q evaluation
