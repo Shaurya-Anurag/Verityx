@@ -4,9 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from evaluation.validate_dataset import LABELS
 
@@ -29,7 +34,7 @@ def load_annotations(path: Path) -> dict[str, dict[str, str]]:
             raise ValueError(f"{path}: line {line_number} has no non-empty id")
         if case_id in rows:
             raise ValueError(f"{path}: duplicate annotation for case {case_id!r}")
-        if label not in LABELS:
+        if not isinstance(label, str) or label not in LABELS:
             raise ValueError(f"{path}: invalid label for case {case_id!r}: {label!r}")
         if not isinstance(rationale, str) or not rationale.strip():
             raise ValueError(f"{path}: rationale required for case {case_id!r}")
