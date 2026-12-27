@@ -23,6 +23,11 @@ class AnnotationAgreementTests(unittest.TestCase):
         self.assertEqual(report["cohen_kappa"], 1.0)
         self.assertEqual(report["disagreement_count"], 0)
 
+    def test_same_annotator_identity_rejected(self):
+        rows = annotations(["current"])
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            agreement_report(rows, rows, annotator_a="reviewer", annotator_b="reviewer")
+
     def test_known_kappa_value(self):
         # 2/4 observed agreement; expected agreement is 1/2; kappa = 0.
         first = annotations(["current", "current", "contradicted", "contradicted"])
