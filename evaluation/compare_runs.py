@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import math
 from pathlib import Path
 from typing import Any
 import sys
@@ -53,6 +54,35 @@ def load_run(path: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     return metadata, rows
 
 
+def _latency_summary(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Summarize observed wall-clock latency; missing values remain explicit."""
+    values = []
+    missing = 0
+    for case_id, row in rows.items():
+        value = row.get("latency_seconds")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            missing += 1
+            continue
+        values.append(float(value))
+    ordered = sorted(values)
+
+    def percentile(p: float) -> float | None:
+        if not ordered:
+            return None
+        # Nearest-rank percentile, with rank clamped to [1, n].
+        rank = max(1, math.ceil(p * len(ordered)))
+        return round(ordered[rank - 1], 6)
+
+    return {
+        "n_with_latency": len(values),
+        "missing_or_invalid": missing,
+        "mean_seconds": round(sum(values) / len(values), 6) if values else None,
+        "median_seconds": round((ordered[(len(ordered)-1)//2] + ordered[len(ordered)//2]) / 2, 6) if ordered else None,
+        "p95_seconds": percentile(0.95),
+        "max_seconds": round(ordered[-1], 6) if ordered else None,
+    }
+
+
 def _run_summary(metadata: dict[str, Any], rows: dict[str, dict[str, Any]], gold: dict[str, str]) -> dict[str, Any]:
     completed = [
         {"id": case_id, "expected_status": gold[case_id], "predicted_status": row["predicted_status"]}
@@ -67,9 +97,7 @@ def _run_summary(metadata: dict[str, Any], rows: dict[str, dict[str, Any]], gold
             "attempted": attempted,
             "completed": len(completed),
             "provider_failures": attempted - len(completed),
-            "provider_failure_rate": (attempted - len(completed)) / attempted,
-        },
-        "semantic_metrics": evaluate(completed) if completed else None,
+            "provider_failure_rate": (attempted - len(completed)) / attempted,\n        },\n        "latency": _latency_summary(rows),\n        "semantic_metrics": evaluate(completed) if completed else None,
     }
 
 
