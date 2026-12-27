@@ -10,6 +10,15 @@ from urllib.parse import urlsplit
 
 REQUIRED = {"schema_version", "id", "claim", "split", "gold_status", "annotation", "evidence_snapshot", "retrieval", "provenance"}
 VALID_SPLITS = {"development", "validation", "test"}
+MULTI_LABEL_SUFFIXES = {"co.uk", "org.uk", "gov.uk", "ac.uk", "com.au", "net.au", "org.au", "co.nz", "org.nz", "co.in", "org.in", "gov.in", "ac.in", "com.sg", "com.br", "co.jp"}
+
+
+def registrable_domain(host: str) -> str:
+    labels = host.lower().rstrip(".").removeprefix("www.").split(".")
+    if len(labels) <= 2:
+        return ".".join(labels)
+    suffix2 = ".".join(labels[-2:])
+    return ".".join(labels[-3:]) if suffix2 in MULTI_LABEL_SUFFIXES else suffix2
 
 
 def audit_candidate(candidate: Any) -> dict[str, Any]:
@@ -35,6 +44,7 @@ def audit_candidate(candidate: Any) -> dict[str, Any]:
         sources = []
     ids: set[str] = set()
     domains: set[str] = set()
+    registrable_domains: set[str] = set()
     missing_capture = 0
     for i, source in enumerate(sources):
         p = f"evidence_snapshot[{i}]"
@@ -51,15 +61,17 @@ def audit_candidate(candidate: Any) -> dict[str, Any]:
         if not isinstance(url, str) or urlsplit(url).scheme not in {"http", "https"} or not urlsplit(url).hostname:
             errors.append(f"{p}.url must be an absolute HTTP(S) URL")
         else:
-            domains.add(urlsplit(url).hostname.lower().removeprefix("www."))
+            host = urlsplit(url).hostname.lower()
+            domains.add(host.removeprefix("www."))
+            registrable_domains.add(registrable_domain(host))
         if not isinstance(passages, list) or not passages or any(not isinstance(x, str) or not x.strip() for x in passages):
             errors.append(f"{p}.passages must contain non-empty exact text")
         if not source.get("captured_at"):
             missing_capture += 1
     if missing_capture:
         warnings.append(f"{missing_capture} source(s) lack captured_at; do not invent timestamps")
-    if len(sources) > 1 and len(domains) == 1:
-        warnings.append("all sources share one domain; do not describe them as independent corroboration")
+    if len(sources) > 1 and len(registrable_domains) == 1:
+        warnings.append("all sources share one registrable-domain group; do not describe them as independent corroboration")
     retrieval = candidate.get("retrieval")
     if not isinstance(retrieval, dict):
         errors.append("retrieval must be an object")
@@ -75,6 +87,7 @@ def audit_candidate(candidate: Any) -> dict[str, Any]:
         "warnings": warnings,
         "source_count": len(sources),
         "unique_source_domains": len(domains),
+        "unique_registrable_domains_heuristic": len(registrable_domains),
         "missing_capture_timestamps": missing_capture,
     }
 
