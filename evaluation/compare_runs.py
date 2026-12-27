@@ -7,6 +7,11 @@ import json
 import random
 from pathlib import Path
 from typing import Any
+import sys
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from evaluation.dataset_manifest import dataset_sha256
 from evaluation.evaluate import LABELS, evaluate
