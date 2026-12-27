@@ -97,7 +97,9 @@ def _run_summary(metadata: dict[str, Any], rows: dict[str, dict[str, Any]], gold
             "attempted": attempted,
             "completed": len(completed),
             "provider_failures": attempted - len(completed),
-            "provider_failure_rate": (attempted - len(completed)) / attempted,\n        },\n        "latency": _latency_summary(rows),\n        "semantic_metrics": evaluate(completed) if completed else None,
+            "provider_failure_rate": (attempted - len(completed)) / attempted,
+        },
+        "latency": _latency_summary(rows),\n        "semantic_metrics": evaluate(completed) if completed else None,
     }
 
 
