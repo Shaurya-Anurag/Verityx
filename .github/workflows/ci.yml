@@ -60,4 +60,5 @@ jobs:
       - run: python evaluation/compare_runs.py --help
       - run: python evaluation/export_annotation_packet.py --help
       - run: python evaluation/evaluate_annotations.py --help
+      - run: python evaluation/finalize_annotations.py --help
       - run: python -m compileall -q evaluation
