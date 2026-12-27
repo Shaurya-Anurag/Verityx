@@ -79,3 +79,11 @@ The output is a per-case diagnostic. Do not interpret a temporal `supported`
 result as the product's `current` label: truth of a dated proposition and
 freshness of a changing state are separate dimensions. Likewise, the one-case
 pilot is a pipeline smoke test, not a benchmark or an accuracy estimate.
+
+
+Temporal evaluation reports keep execution failures separate from semantic
+decisions. Provider failures and extraction-validation failures are marked
+unscored; they are never converted into `insufficient_evidence`. A completed
+adjudicator decision of `insufficient_evidence` is a semantic abstention and
+remains a real prediction. This distinction is required when reporting coverage
+and failure rates.
