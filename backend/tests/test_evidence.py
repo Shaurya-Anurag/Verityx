@@ -80,5 +80,42 @@ class EvidencePreparationTests(unittest.TestCase):
         self.assertEqual(result[0]["relevant_passages"], [])
 
 
+    def test_python_314_false_release_date_keeps_event_date_context(self):
+        evidence = [
+            {
+                "title": "Python Release Python 3.14.0",
+                "url": "https://www.python.org/downloads/release/python-3140",
+                "source": "www.python.org",
+                "content": (
+                    "# Python 3.14.0\n"
+                    "This is the stable release of Python 3.14.0.\n"
+                    "Release date: Oct. 7, 2025.\n"
+                ),
+            },
+            {
+                "title": "PEP 745 – Python 3.14 Release Schedule",
+                "url": "https://peps.python.org/pep-0745",
+                "source": "peps.python.org",
+                "content": (
+                    "# 3.14.0 schedule\n"
+                    "- 3.14 development begins: Wednesday, 2024-05-08\n"
+                    "- 3.14.0 alpha 1: Tuesday, 2024-10-15\n"
+                    "- 3.14.0 final: Tuesday, 2025-10-07\n"
+                ),
+            },
+        ]
+        result = compact_evidence_for_assessment(
+            "Python 3.14.0 was released on October 7, 2024.", evidence
+        )
+        official = result[0]["relevant_passages"]
+        schedule = result[1]["relevant_passages"]
+
+        self.assertTrue(any("Oct. 7, 2025" in p for p in official))
+        self.assertTrue(any("3.14.0 final" in p and "2025-10-07" in p for p in schedule))
+        self.assertTrue(any("alpha 1" in p and "2024-10-15" in p for p in schedule))
+        self.assertTrue(any("development begins" in p and "2024-05-08" in p for p in schedule))
+        self.assertFalse(any(p.endswith("Oct.") for p in official))
+
+
 if __name__ == "__main__":
     unittest.main()
