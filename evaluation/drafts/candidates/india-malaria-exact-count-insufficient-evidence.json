@@ -5,9 +5,10 @@
   "difficulty_tags": [
     "rounded-aggregate",
     "derived-value",
+    "precision-limit",
     "geographic-subset"
   ],
-  "claim": "The WHO World malaria report 2025 states that India had exactly 1,979,100 estimated malaria cases in 2024.",
+  "claim": "The WHO World malaria report 2025 establishes that India had exactly 3,459.3 estimated malaria deaths in 2024.",
   "split": "development",
   "gold_status": null,
   "annotation": null,
@@ -19,7 +20,7 @@
       "domain": "cdn.who.int",
       "captured_at": null,
       "passages": [
-        "In 2024, there were 2.7 million malaria cases in six endemic countries in the WHO South-East Asia Region (Table 2.7), which accounted for less than 1% of cases globally. India accounted for 73.3% of all cases in the region."
+        "In 2024, there were 3900 malaria deaths (Table 2.7), with India accounting for 88.7% of all deaths in the region."
       ]
     }
   ],
@@ -32,6 +33,6 @@
   "provenance": {
     "origin": "evidence_sufficiency_candidate_collection",
     "collected_on": "2026-12-28",
-    "notes": "Unlabeled insufficiency candidate. The exact figure in the claim is not stated in the captured passage; multiplying rounded 2.7 million by 73.3% cannot establish an exact count. A wider report search may locate a country-level table, so do not preassign the gold label."
+    "notes": "Unlabeled insufficiency candidate. The captured source gives a rounded regional death estimate and a rounded national share, not an exact national count. Multiplying the displayed values yields a derived decimal, not an exact source-grounded count. The full report and underlying data should be checked during formal capture; do not preassign a gold label."
   }
 }
