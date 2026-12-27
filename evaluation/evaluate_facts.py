@@ -58,6 +58,7 @@ def evaluate_fact_run(dataset: dict[str, Any], predictions: dict[str, dict[str, 
         raise ValueError(f"prediction ID mismatch; missing={sorted(missing)}, extra={sorted(extra)}")
     totals = {k:0 for k in ("gold_facts","predicted_facts","true_positive","false_positive","false_negative")}
     reports, provider_failures, validation_failures = [], 0, 0
+    scored_case_metrics = []
     for case in cases:
         gold = case.get("annotation", {}).get("gold_facts")
         if not isinstance(gold, list):
@@ -76,6 +77,7 @@ def evaluate_fact_run(dataset: dict[str, Any], predictions: dict[str, dict[str, 
             raise ValueError(f"case {case['id']!r} has no extracted_facts array")
         metrics = score_fact_sets(gold, facts)
         for key in totals: totals[key] += metrics[key]
+        scored_case_metrics.append(metrics)
         reports.append({"id":case["id"],"execution_status":"completed","scored":True,**metrics})
     tp,fp,fn = totals["true_positive"],totals["false_positive"],totals["false_negative"]
     precision = tp/(tp+fp) if tp+fp else (1.0 if totals["gold_facts"] == 0 else 0.0)
@@ -87,6 +89,13 @@ def evaluate_fact_run(dataset: dict[str, Any], predictions: dict[str, dict[str, 
                      "completed_and_validated":len(cases)-provider_failures-validation_failures,
                      "unscored":provider_failures+validation_failures},
         "micro":{**totals,"precision":precision,"recall":recall,"f1":f1},
+        "macro": {
+            "scored_cases": len(scored_case_metrics),
+            "precision": sum(item["precision"] for item in scored_case_metrics) / len(scored_case_metrics) if scored_case_metrics else None,
+            "recall": sum(item["recall"] for item in scored_case_metrics) / len(scored_case_metrics) if scored_case_metrics else None,
+            "f1": sum(item["f1"] for item in scored_case_metrics) / len(scored_case_metrics) if scored_case_metrics else None,
+            "aggregation": "unweighted mean of per-case precision, recall, and F1; unscored failures excluded",
+        },
         "case_reports":reports,
         "matching_policy":"one-to-one exact match after Unicode/case/whitespace/punctuation normalization across source_id, subject, event_type, predicate, value",
         "limitations":["Semantic synonyms and equivalent date formats are not inferred.",
