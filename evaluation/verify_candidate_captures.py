@@ -48,7 +48,7 @@ def normalize_text(value: str) -> str:
 
 
 def closest_text_matches(passage: str, extracted: str, limit: int = 3) -> list[dict[str, Any]]:
-    """Return diagnostic excerpts only; approximate matches never count as verified."""
+    """Return bounded diagnostic excerpts only; approximate matches never verify evidence."""
     target_tokens = normalize_text(passage).split()
     source_tokens = normalize_text(extracted).split()
     if not target_tokens or not source_tokens:
@@ -56,12 +56,35 @@ def closest_text_matches(passage: str, extracted: str, limit: int = 3) -> list[d
     width = len(target_tokens)
     low = max(1, width - max(3, width // 5))
     high = min(len(source_tokens), width + max(3, width // 5))
+
+    # Anchor on the rarest exact target tokens. This avoids a quadratic scan of
+    # very large PDFs while still finding likely locations when one word differs.
+    frequencies: dict[str, int] = {}
+    for token in target_tokens:
+        frequencies[token] = sum(1 for item in source_tokens if item == token)
+    anchor_indices = sorted(range(len(target_tokens)), key=lambda i: frequencies[target_tokens[i]])[:3]
+    starts: set[int] = set()
+    for index in anchor_indices:
+        token = target_tokens[index]
+        for position, item in enumerate(source_tokens):
+            if item == token:
+                starts.add(max(0, position - index))
+                if len(starts) >= 500:
+                    break
+        if len(starts) >= 500:
+            break
+
     candidates: list[tuple[float, int, int]] = []
-    for size in range(low, high + 1):
-        for start in range(0, len(source_tokens) - size + 1):
-            score = difflib.SequenceMatcher(None, target_tokens, source_tokens[start:start + size], autojunk=False).ratio()
+    for start in starts:
+        for size in {low, width, high}:
+            end = min(len(source_tokens), start + size)
+            if end <= start:
+                continue
+            score = difflib.SequenceMatcher(
+                None, target_tokens, source_tokens[start:end], autojunk=False
+            ).ratio()
             if score >= 0.45:
-                candidates.append((score, start, start + size))
+                candidates.append((score, start, end))
     candidates.sort(reverse=True)
     results: list[dict[str, Any]] = []
     seen: list[tuple[int, int]] = []
@@ -74,7 +97,6 @@ def closest_text_matches(passage: str, extracted: str, limit: int = 3) -> list[d
         if len(results) >= limit:
             break
     return results
-
 
 def extract_text(body: bytes, content_type: str | None) -> tuple[str | None, str | None]:
     kind = (content_type or "").split(";", 1)[0].strip().casefold()
