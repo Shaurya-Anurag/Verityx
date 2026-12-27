@@ -171,12 +171,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
     parser.add_argument("--require-reviewed", action="store_true")
+    parser.add_argument(
+        "--pre-annotation",
+        action="store_true",
+        help="validate an unlabeled dataset before independent human annotation",
+    )
     args = parser.parse_args()
     try:
         payload = json.loads(args.dataset.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise SystemExit(f"Could not read valid JSON dataset: {exc}")
-    errors = validate_dataset(payload, require_reviewed=args.require_reviewed)
+    errors = validate_dataset(
+        payload,
+        require_reviewed=args.require_reviewed,
+        require_annotations=not args.pre_annotation,
+    )
     if errors:
         print("DATASET INVALID")
         for error in errors:
