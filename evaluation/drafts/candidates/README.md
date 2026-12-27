@@ -14,7 +14,7 @@ Files in this directory are source-grounded collection candidates, not benchmark
 
 ## Current intake and source review
 
-All ten candidates were manually reopened against their cited primary/authoritative source pages on 2026-12-28. The per-candidate `source_review` field records the verification scope and known limitations. This is a content review, not an immutable archival capture: `captured_at` remains null until a formal capture is made.
+All ten candidates were manually reopened against their cited primary/authoritative source pages on 2026-12-28. The per-candidate `source_review` field records the verification scope and known limitations. On 2026-12-28, all 15 source documents across the ten candidates were successfully captured locally, with UTC timestamps, SHA-256 hashes, and sidecar metadata. The local operator reported 10/10 structurally valid candidates and zero missing capture timestamps. These are local capture results; raw snapshot bytes are not committed to Git.
 
 | Candidate | Claim family | Review finding / limitation |
 |---|---|---|
@@ -35,13 +35,13 @@ All ten candidates were manually reopened against their cited primary/authoritat
 - The Azure incident candidate has one source.
 - The EIA/Ember comparison is a rounding/precision exercise, not a proven conflict.
 - The WHO malaria candidate tests precision leakage from rounded inputs, not a confirmed exact case count.
-- All source `captured_at` fields remain null. No timestamp has been fabricated.
+- Captures are local and ignored by Git; back up `evaluation/source_snapshots/`. Candidate metadata alone cannot reproduce a source if the local snapshot directory is lost.
 - Ten reviewed candidates are an acquisition seed, not a representative sample or benchmark. They provide no evidence of model accuracy.
 
 ## Promotion requirements
 
 1. Ensure dependencies are installed with `python -m pip install -r backend/requirements.txt`, then run `python evaluation/capture_candidate_sources.py` from the repository root. The capture utility uses the OS certificate trust store through `truststore`; TLS verification remains enabled. It captures raw HTTP response bytes under the ignored local `evaluation/source_snapshots/` directory, writes a JSON sidecar with UTC time, final URL, HTTP status, content type, byte count, ETag/Last-Modified and SHA-256, and binds the timestamp/hash/path to each candidate source. It refuses to overwrite existing captures and rejects non-public destinations. Back up the local snapshot directory; it is intentionally not committed to Git.
-2. Recheck every quote against the captured bytes and preserve the full relevant context.
+2. Run `python evaluation/verify_candidate_captures.py` to verify every raw-byte hash, sidecar, timestamp, and quoted passage against the captured content. Resolve any quote mismatch before annotation.
 3. Deduplicate claims and overlapping source material before assigning final IDs/splits.
 4. Export blinded packets for two independent annotators.
 5. Measure agreement and adjudicate every disagreement before benchmark inclusion.
