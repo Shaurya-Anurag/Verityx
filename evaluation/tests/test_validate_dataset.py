@@ -28,6 +28,34 @@ class DatasetValidationTests(unittest.TestCase):
     def test_unreviewed_pilot_cannot_be_declared_final(self):
         self.assertTrue(any("status='frozen'" in e for e in validate_dataset(self.fixture, require_reviewed=True)))
 
+    def test_frozen_dataset_cannot_be_faked_with_annotator_count_only(self):
+        data = copy.deepcopy(self.fixture)
+        data["status"] = "frozen"
+        data["cases"][0]["annotation"]["annotator_count"] = 2
+        errors = validate_dataset(data, require_reviewed=True)
+        self.assertTrue(any("annotation_review metadata" in error for error in errors))
+        self.assertTrue(any("independent_annotations" in error for error in errors))
+
+    def test_frozen_dataset_requires_consensus_or_adjudication_to_match_gold(self):
+        from evaluation.finalize_annotations import finalize_dataset
+        from evaluation.dataset_manifest import dataset_sha256
+        case_id = self.fixture["cases"][0]["id"]
+        digest = dataset_sha256(self.fixture)
+        first = {case_id: {"label": "contradicted", "rationale": "A", "dataset_sha256": digest}}
+        second = {case_id: {"label": "current", "rationale": "B", "dataset_sha256": digest}}
+        queue = {
+            "dataset_sha256": digest,
+            "cases": [{
+                "id": case_id, "adjudicated_label": "contradicted",
+                "adjudication_rationale": "Evidence supports contradiction.",
+                "adjudicator_id": "reviewer_3",
+            }],
+        }
+        reviewed = finalize_dataset(self.fixture, first, second, annotator_a="A", annotator_b="B", adjudication_queue=queue, freeze=True)
+        reviewed["cases"][0]["gold_status"] = "current"
+        errors = validate_dataset(reviewed, require_reviewed=True)
+        self.assertTrue(any("disagreement must have an adjudicated label matching gold_status" in error for error in errors))
+
     def test_gold_fact_quote_must_be_verbatim_in_declared_source(self):
         data = copy.deepcopy(self.fixture)
         data["cases"][0]["annotation"]["gold_facts"][0]["quote"] = "Python was released yesterday."
