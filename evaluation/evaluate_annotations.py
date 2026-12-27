@@ -13,7 +13,8 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
-from evaluation.validate_dataset import LABELS
+from evaluation.dataset_manifest import dataset_sha256
+from evaluation.validate_dataset import LABELS, validate_dataset
 
 ORDERED_LABELS = ("current", "potentially_stale", "contradicted", "insufficient_evidence")
 
@@ -116,7 +117,14 @@ def build_adjudication_queue(
     first: dict[str, dict[str, str]],
     second: dict[str, dict[str, str]],
 ) -> dict[str, Any]:
+    errors = validate_dataset(dataset)
+    if errors:
+        raise ValueError("Invalid adjudication dataset: " + "; ".join(errors))
+    if dataset_sha256(dataset) != report["dataset_sha256"]:
+        raise ValueError("adjudication dataset hash does not match annotation packet hash")
     cases = {case["id"]: case for case in dataset["cases"]}
+    if set(first) != set(cases) or set(second) != set(cases):
+        raise ValueError("annotation IDs do not exactly match adjudication dataset case IDs")
     queue = []
     for disagreement in report["disagreements"]:
         case = cases[disagreement["id"]]
