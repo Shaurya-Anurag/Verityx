@@ -74,27 +74,33 @@ class AnnotationAgreementTests(unittest.TestCase):
                 load_annotations(path)
 
     def test_adjudication_queue_contains_only_disagreements_and_full_evidence(self):
-        dataset = {
-            "dataset_id": "d", "version": "1",
-            "cases": [
-                {"id": "case-0", "claim": "Claim zero", "evidence_snapshot": [{"source_id": "S1"}]},
-                {"id": "case-1", "claim": "Claim one", "evidence_snapshot": [{"source_id": "S2"}]},
-            ],
-        }
+        dataset_path = Path(__file__).resolve().parents[1] / "datasets" / "temporal_pilot_v0.1.json"
+        dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+        case = dataset["cases"][0]
+        from evaluation.dataset_manifest import dataset_sha256
+        digest = dataset_sha256(dataset)
         first = {
-            "case-0": {"label": "current", "rationale": "A"},
-            "case-1": {"label": "contradicted", "rationale": "B"},
+            case["id"]: {"label": "contradicted", "rationale": "A", "dataset_sha256": digest},
         }
         second = {
-            "case-0": {"label": "current", "rationale": "C"},
-            "case-1": {"label": "insufficient_evidence", "rationale": "D"},
+            case["id"]: {"label": "insufficient_evidence", "rationale": "B", "dataset_sha256": digest},
         }
         report = agreement_report(first, second)
         queue = build_adjudication_queue(dataset, report, first, second)
         self.assertEqual(queue["disagreement_count"], 1)
-        self.assertEqual(queue["cases"][0]["id"], "case-1")
-        self.assertEqual(queue["cases"][0]["evidence_snapshot"], [{"source_id": "S2"}])
+        self.assertEqual(queue["cases"][0]["id"], case["id"])
+        self.assertEqual(queue["cases"][0]["evidence_snapshot"], case["evidence_snapshot"])
         self.assertIsNone(queue["cases"][0]["adjudicated_label"])
+
+    def test_adjudication_queue_rejects_different_dataset_snapshot(self):
+        dataset_path = Path(__file__).resolve().parents[1] / "datasets" / "temporal_pilot_v0.1.json"
+        dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+        case_id = dataset["cases"][0]["id"]
+        first = {case_id: {"label": "current", "rationale": "A", "dataset_sha256": "a" * 64}}
+        second = {case_id: {"label": "current", "rationale": "B", "dataset_sha256": "a" * 64}}
+        report = agreement_report(first, second)
+        with self.assertRaisesRegex(ValueError, "dataset hash"):
+            build_adjudication_queue(dataset, report, first, second)
 
 
 if __name__ == "__main__":
