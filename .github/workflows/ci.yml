@@ -5,6 +5,10 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: verityx-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
