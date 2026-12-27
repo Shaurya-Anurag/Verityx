@@ -59,6 +59,31 @@ def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
             elif require_reviewed and annotator_count < 2:
                 errors.append(f"{prefix} has not received independent two-annotator review")
 
+            if require_reviewed and isinstance(annotation, dict):
+                independent = annotation.get("independent_annotations")
+                review = payload.get("annotation_review")
+                reviewers = review.get("annotators", []) if isinstance(review, dict) else []
+                if not isinstance(independent, dict) or len(independent) != 2 or set(independent) != set(reviewers):
+                    errors.append(f"{prefix}.annotation.independent_annotations must preserve both declared reviewers")
+                else:
+                    labels = []
+                    for reviewer, record in independent.items():
+                        if not isinstance(record, dict) or not isinstance(record.get("label"), str) or record.get("label") not in LABELS or not isinstance(record.get("rationale"), str) or not record["rationale"].strip():
+                            errors.append(f"{prefix}.annotation.independent_annotations[{reviewer!r}] must contain a valid label and rationale")
+                        else:
+                            labels.append(record["label"])
+                    decision = annotation.get("adjudication")
+                    if not isinstance(decision, dict):
+                        errors.append(f"{prefix}.annotation.adjudication is required")
+                    elif len(labels) == 2 and labels[0] == labels[1]:
+                        if decision.get("status") != "agreement" or decision.get("label") != case.get("gold_status"):
+                            errors.append(f"{prefix} agreement record must match the consensus gold label")
+                    elif len(labels) == 2:
+                        if decision.get("status") != "adjudicated" or decision.get("label") != case.get("gold_status"):
+                            errors.append(f"{prefix} disagreement must have an adjudicated label matching gold_status")
+                        if not isinstance(decision.get("adjudicator_id"), str) or not decision["adjudicator_id"].strip() or not isinstance(decision.get("rationale"), str) or not decision["rationale"].strip():
+                            errors.append(f"{prefix} disagreement requires adjudicator_id and rationale")
+
         sources = case.get("evidence_snapshot")
         if not isinstance(sources, list) or not sources:
             errors.append(f"{prefix}.evidence_snapshot must contain at least one source")
