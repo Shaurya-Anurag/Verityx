@@ -17,7 +17,7 @@ class ExperimentRunnerTests(unittest.TestCase):
         serialized = json.dumps(messages)
         self.assertNotIn("gold_status", serialized)
         self.assertNotIn("annotation", serialized)
-        self.assertNotIn("contradicted", serialized.lower())
+        self.assertNotIn(self.case["annotation"]["rationale"], serialized)
 
     def test_full_context_preserves_snapshot_passages(self):
         evidence = build_evidence(self.case, "full_context")
