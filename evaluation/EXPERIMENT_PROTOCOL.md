@@ -140,3 +140,21 @@ A reported result is reproducible only if the repository contains:
 
 Never present a live web search rerun as an exact reproduction of a prior run:
 search rankings and source content can change.
+
+## 9. Run provenance and paired comparison
+
+Every assessment-run JSONL record carries the same `run_metadata` object:
+run ID, UTC start time, Git commit when available, dataset ID/version/status,
+case count and canonical SHA-256, condition, prompt version, model/provider,
+decoding configuration, timeout and concurrency. The API key is never stored.
+The repeated metadata makes an individual record independently traceable.
+
+Use `evaluation/compare_runs.py DATASET RUN_A RUN_B` to compare two runs.
+The tool rejects missing/inconsistent provenance, dataset-hash mismatches and
+case-ID mismatches. It reports execution failures separately from semantic
+metrics and computes a paired accuracy delta only on cases completed by both
+runs, with a case-level bootstrap interval. Provider failures are not silently
+converted into semantic abstentions.
+
+A paired comparison on a tiny pilot is a pipeline smoke test, not evidence of
+model superiority. Do not interpret a one-case interval as generalizable.
