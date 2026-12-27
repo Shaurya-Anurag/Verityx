@@ -11,7 +11,9 @@ LABELS = {"current", "potentially_stale", "contradicted", "insufficient_evidence
 SPLITS = {"development", "validation", "test"}
 
 
-def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
+def validate_dataset(
+    payload: Any, require_reviewed: bool = False, require_annotations: bool = True
+) -> list[str]:
     errors: list[str] = []
     if not isinstance(payload, dict):
         return ["dataset root must be a JSON object"]
@@ -58,13 +60,13 @@ def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
             errors.append(f"{prefix}.claim must contain at least 8 characters")
         if case.get("split") not in SPLITS:
             errors.append(f"{prefix}.split must be one of {sorted(SPLITS)}")
-        if case.get("gold_status") not in LABELS:
+        if require_annotations and case.get("gold_status") not in LABELS:
             errors.append(f"{prefix}.gold_status is missing or invalid")
 
         annotation = case.get("annotation")
-        if not isinstance(annotation, dict) or not str(annotation.get("rationale", "")).strip():
+        if require_annotations and (not isinstance(annotation, dict) or not str(annotation.get("rationale", "")).strip()):
             errors.append(f"{prefix}.annotation.rationale is required")
-        else:
+        elif require_annotations and isinstance(annotation, dict):
             annotator_count = annotation.get("annotator_count")
             if not isinstance(annotator_count, int) or isinstance(annotator_count, bool) or annotator_count < 1:
                 errors.append(f"{prefix}.annotation.annotator_count must be a positive integer")
@@ -122,7 +124,7 @@ def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
             ):
                 errors.append(f"{sp}.passages must contain non-empty strings")
 
-        if isinstance(annotation, dict) and "gold_facts" in annotation:
+        if require_annotations and isinstance(annotation, dict) and "gold_facts" in annotation:
             gold_facts = annotation["gold_facts"]
             if not isinstance(gold_facts, list):
                 errors.append(f"{prefix}.annotation.gold_facts must be an array")
@@ -158,6 +160,8 @@ def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
         if not isinstance(provenance, dict) or not str(provenance.get("origin", "")).strip():
             errors.append(f"{prefix}.provenance.origin is required")
 
+    if require_reviewed and not require_annotations:
+        errors.append("require_reviewed cannot be used without annotation validation")
     if require_reviewed and payload.get("status") != "frozen":
         errors.append("reviewed benchmark must declare status='frozen'")
     return errors
