@@ -68,7 +68,7 @@ class VerifyCandidateCapturesTests(unittest.TestCase):
 
     def test_normalization_handles_pdf_line_wrap_and_unicode_noise(self):
         self.assertEqual(
-            normalize_text("The inter-\\nnational report\\u00ad confirms\\u200b this."),
+            normalize_text("The inter-\nnational report\u00ad confirms\u200b this."),
             "The international report confirms this.",
         )
 
