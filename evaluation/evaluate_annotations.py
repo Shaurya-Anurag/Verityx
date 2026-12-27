@@ -119,7 +119,7 @@ def build_adjudication_queue(
     first: dict[str, dict[str, str]],
     second: dict[str, dict[str, str]],
 ) -> dict[str, Any]:
-    errors = validate_dataset(dataset)
+    errors = validate_dataset(dataset, require_annotations=False)
     if errors:
         raise ValueError("Invalid adjudication dataset: " + "; ".join(errors))
     if dataset_sha256(dataset) != report["dataset_sha256"]:
