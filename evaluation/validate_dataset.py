@@ -24,6 +24,18 @@ def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
             errors.append(f"dataset.{field} must be a non-empty string")
     if payload.get("status") not in {"development", "pilot_not_benchmark", "frozen"}:
         errors.append("dataset.status must be development, pilot_not_benchmark, or frozen")
+    if require_reviewed:
+        review = payload.get("annotation_review")
+        if not isinstance(review, dict) or review.get("method") != "two_independent_annotators_with_adjudication":
+            errors.append("frozen dataset requires annotation_review metadata from the independent annotation finalizer")
+        else:
+            reviewers = review.get("annotators")
+            if not isinstance(reviewers, list) or len(reviewers) != 2 or any(not isinstance(x, str) or not x.strip() for x in reviewers) or len(set(reviewers)) != 2:
+                errors.append("annotation_review.annotators must contain two distinct non-empty reviewer IDs")
+            source_hash = review.get("source_dataset_sha256")
+            if not isinstance(source_hash, str) or len(source_hash) != 64 or any(ch not in "0123456789abcdef" for ch in source_hash):
+                errors.append("annotation_review.source_dataset_sha256 must be a lowercase SHA-256 digest")
+
     cases = payload.get("cases")
     if not isinstance(cases, list) or not cases:
         return errors + ["cases must be a non-empty array"]
@@ -62,7 +74,7 @@ def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
             if require_reviewed and isinstance(annotation, dict):
                 independent = annotation.get("independent_annotations")
                 review = payload.get("annotation_review")
-                reviewers = review.get("annotators", []) if isinstance(review, dict) else []
+                reviewers = review.get("annotators", []) if isinstance(review, dict) and isinstance(review.get("annotators"), list) and all(isinstance(x, str) for x in review.get("annotators")) else []
                 if not isinstance(independent, dict) or len(independent) != 2 or set(independent) != set(reviewers):
                     errors.append(f"{prefix}.annotation.independent_annotations must preserve both declared reviewers")
                 else:
