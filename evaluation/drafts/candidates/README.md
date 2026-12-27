@@ -40,7 +40,7 @@ All ten candidates were manually reopened against their cited primary/authoritat
 
 ## Promotion requirements
 
-1. Run `python evaluation/capture_candidate_sources.py` from the repository root. It captures raw HTTP response bytes under the ignored local `evaluation/source_snapshots/` directory, writes a JSON sidecar with UTC time, final URL, HTTP status, content type, byte count, ETag/Last-Modified and SHA-256, and binds the timestamp/hash/path to each candidate source. It refuses to overwrite existing captures and rejects non-public destinations. Back up the local snapshot directory; it is intentionally not committed to Git.
+1. Ensure dependencies are installed with `python -m pip install -r backend/requirements.txt`, then run `python evaluation/capture_candidate_sources.py` from the repository root. The capture utility uses the OS certificate trust store through `truststore`; TLS verification remains enabled. It captures raw HTTP response bytes under the ignored local `evaluation/source_snapshots/` directory, writes a JSON sidecar with UTC time, final URL, HTTP status, content type, byte count, ETag/Last-Modified and SHA-256, and binds the timestamp/hash/path to each candidate source. It refuses to overwrite existing captures and rejects non-public destinations. Back up the local snapshot directory; it is intentionally not committed to Git.
 2. Recheck every quote against the captured bytes and preserve the full relevant context.
 3. Deduplicate claims and overlapping source material before assigning final IDs/splits.
 4. Export blinded packets for two independent annotators.
