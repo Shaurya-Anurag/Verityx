@@ -38,7 +38,10 @@ def load_annotations(path: Path) -> dict[str, dict[str, str]]:
             raise ValueError(f"{path}: invalid label for case {case_id!r}: {label!r}")
         if not isinstance(rationale, str) or not rationale.strip():
             raise ValueError(f"{path}: rationale required for case {case_id!r}")
-        rows[case_id] = {"label": label, "rationale": rationale.strip()}
+        dataset_hash = row.get("dataset_sha256")
+        if not isinstance(dataset_hash, str) or len(dataset_hash) != 64 or any(ch not in "0123456789abcdef" for ch in dataset_hash):
+            raise ValueError(f"{path}: valid dataset_sha256 required for case {case_id!r}")
+        rows[case_id] = {"label": label, "rationale": rationale.strip(), "dataset_sha256": dataset_hash}
     if not rows:
         raise ValueError(f"{path}: no annotations found")
     return rows
@@ -56,6 +59,11 @@ def agreement_report(
         missing_a = sorted(set(second) - set(first))
         raise ValueError(f"annotation ID mismatch; missing_from_b={missing_b}, missing_from_a={missing_a}")
 
+    hashes_a = {row["dataset_sha256"] for row in first.values()}
+    hashes_b = {row["dataset_sha256"] for row in second.values()}
+    if len(hashes_a) != 1 or len(hashes_b) != 1 or hashes_a != hashes_b:
+        raise ValueError("annotation files must each use one identical dataset SHA-256")
+    dataset_hash = next(iter(hashes_a))
     ids = sorted(first)
     matrix = {a: {b: 0 for b in ORDERED_LABELS} for a in ORDERED_LABELS}
     counts_a, counts_b = Counter(), Counter()
@@ -80,6 +88,7 @@ def agreement_report(
     kappa = (observed - expected) / (1.0 - expected) if expected < 1.0 else None
     return {
         "n_cases": n,
+        "dataset_sha256": dataset_hash,
         "annotators": {"a": annotator_a, "b": annotator_b},
         "observed_agreement": observed,
         "expected_agreement_by_chance": expected,
@@ -127,6 +136,7 @@ def build_adjudication_queue(
         "schema_version": "verityx_adjudication_queue_v1",
         "dataset_id": dataset.get("dataset_id"),
         "dataset_version": dataset.get("version"),
+        "dataset_sha256": report["dataset_sha256"],
         "disagreement_count": len(queue),
         "cases": queue,
     }
