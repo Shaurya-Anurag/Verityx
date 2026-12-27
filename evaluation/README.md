@@ -1,0 +1,40 @@
+# Evaluation harness
+
+This directory contains a provider-independent evaluator for labelled VerityX
+classification runs. It intentionally does not call Tavily or Bifrost: retrieval
+and assessment runs should be captured first, then evaluated offline.
+
+## Prediction JSONL format
+
+One JSON object per line:
+
+```json
+{"id":"case-001","expected_status":"contradicted","predicted_status":"insufficient_evidence"}
+{"id":"case-002","expected_status":"current","predicted_status":"current"}
+```
+
+Allowed labels are `current`, `potentially_stale`, `contradicted`, and
+`insufficient_evidence`. Keep gold labels separate from model-generated outputs
+and record the evidence snapshot, source URLs, retrieval timestamp, model/gateway
+configuration, and prompt/version alongside each run. Do not label a case from
+the model's own rationale.
+
+## Run
+
+From the repository root:
+
+```bash
+python evaluation/evaluate.py evaluation/predictions.jsonl
+```
+
+The report includes:
+- overall accuracy (abstentions count as not correct);
+- macro-F1 and per-class precision/recall/F1;
+- confusion matrix;
+- abstention rate and coverage;
+- accuracy among non-abstained cases.
+
+Do not report only accuracy: class imbalance can conceal poor contradiction
+detection. Compare runs on the same frozen cases and disclose dataset size,
+labeling protocol, disagreements, and exclusions. This harness does not itself
+create a benchmark dataset or establish statistical significance.
