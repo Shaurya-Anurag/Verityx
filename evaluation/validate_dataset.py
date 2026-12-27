@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Validate a frozen VerityX benchmark dataset before evaluation."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+LABELS = {"current", "potentially_stale", "contradicted", "insufficient_evidence"}
+SPLITS = {"development", "validation", "test"}
+
+
+def validate_dataset(payload: Any, require_reviewed: bool = False) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(payload, dict):
+        return ["dataset root must be a JSON object"]
+
+    for field in ("dataset_id", "version", "status", "cases"):
+        if field not in payload:
+            errors.append(f"missing dataset field: {field}")
+    cases = payload.get("cases")
+    if not isinstance(cases, list) or not cases:
+        return errors + ["cases must be a non-empty array"]
+
+    seen: set[str] = set()
+    for index, case in enumerate(cases):
+        prefix = f"cases[{index}]"
+        if not isinstance(case, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+        case_id = case.get("id")
+        if not isinstance(case_id, str) or not case_id.strip():
+            errors.append(f"{prefix}.id must be a non-empty string")
+        elif case_id in seen:
+            errors.append(f"duplicate case id: {case_id}")
+        else:
+            seen.add(case_id)
+
+        if not isinstance(case.get("claim"), str) or len(case["claim"].strip()) < 8:
+            errors.append(f"{prefix}.claim must contain at least 8 characters")
+        if case.get("split") not in SPLITS:
+            errors.append(f"{prefix}.split must be one of {sorted(SPLITS)}")
+        if case.get("gold_status") not in LABELS:
+            errors.append(f"{prefix}.gold_status is missing or invalid")
+
+        annotation = case.get("annotation")
+        if not isinstance(annotation, dict) or not str(annotation.get("rationale", "")).strip():
+            errors.append(f"{prefix}.annotation.rationale is required")
+        elif require_reviewed and annotation.get("annotator_count", 0) < 2:
+            errors.append(f"{prefix} has not received independent two-annotator review")
+
+        sources = case.get("evidence_snapshot")
+        if not isinstance(sources, list) or not sources:
+            errors.append(f"{prefix}.evidence_snapshot must contain at least one source")
+            continue
+        source_ids: set[str] = set()
+        for source_index, source in enumerate(sources):
+            sp = f"{prefix}.evidence_snapshot[{source_index}]"
+            if not isinstance(source, dict):
+                errors.append(f"{sp} must be an object")
+                continue
+            sid = source.get("source_id")
+            if not isinstance(sid, str) or not sid.strip() or sid in source_ids:
+                errors.append(f"{sp}.source_id must be non-empty and unique within the case")
+            else:
+                source_ids.add(sid)
+            url = source.get("url", "")
+            if not isinstance(url, str) or not url.startswith(("https://", "http://")):
+                errors.append(f"{sp}.url must be an HTTP(S) URL")
+            if not isinstance(source.get("title"), str) or not source["title"].strip():
+                errors.append(f"{sp}.title is required")
+            passages = source.get("passages")
+            if not isinstance(passages, list) or not passages or any(
+                not isinstance(p, str) or not p.strip() for p in passages
+            ):
+                errors.append(f"{sp}.passages must contain non-empty strings")
+
+        provenance = case.get("provenance")
+        if not isinstance(provenance, dict) or not str(provenance.get("origin", "")).strip():
+            errors.append(f"{prefix}.provenance.origin is required")
+
+    if require_reviewed and payload.get("status") != "frozen":
+        errors.append("reviewed benchmark must declare status='frozen'")
+    return errors
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dataset", type=Path)
+    parser.add_argument("--require-reviewed", action="store_true")
+    args = parser.parse_args()
+    try:
+        payload = json.loads(args.dataset.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Could not read valid JSON dataset: {exc}")
+    errors = validate_dataset(payload, require_reviewed=args.require_reviewed)
+    if errors:
+        print("DATASET INVALID")
+        for error in errors:
+            print(f"- {error}")
+        raise SystemExit(1)
+    print(f"DATASET VALID: {len(payload['cases'])} cases; status={payload['status']}")
+
+
+if __name__ == "__main__":
+    main()
