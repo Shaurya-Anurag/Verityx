@@ -124,7 +124,7 @@ Set freshness_score to null: evidence freshness has not yet been operationally c
     "provider":"bifrost_openai_compatible","model":model,"prompt_version":"live_assessment_v1",
     "temperature":0.1,"max_tokens":max_tokens,"timeout_seconds":timeout_seconds,
     "latency_seconds":round(time.perf_counter()-started,6),"prepared_evidence":prepared,
-    "raw_response_sha256":raw_hash,"finish_reason":choice.get("finish_reason"),
+    "raw_response_sha256":raw_hash,"raw_response":content,"finish_reason":choice.get("finish_reason"),
     "failure_type":None,"failure_reason":None
    }}
   except Exception as e:
@@ -132,7 +132,7 @@ Set freshness_score to null: evidence freshness has not yet been operationally c
    return {"status":"insufficient_evidence","summary":"Evidence was retrieved, but the configured Bifrost assessment failed. Review sources manually.","freshness_score":None,"rationale":_bifrost_failure_reason(e),"method":"provider_error","execution_status":"provider_error","audit":{
     "provider":"bifrost_openai_compatible","model":model,"prompt_version":"live_assessment_v1",
     "latency_seconds":round(time.perf_counter()-started,6),"prepared_evidence":prepared,
-    "raw_response_sha256":None,"failure_type":type(e).__name__,"failure_reason":_bifrost_failure_reason(e)
+    "raw_response_sha256":None,"raw_response":None,"failure_type":type(e).__name__,"failure_reason":_bifrost_failure_reason(e)
    }}
  if not evidence:return {"status":"insufficient_evidence","summary":"No evidence was retrieved. The claim remains unresolved.","freshness_score":None,"rationale":"No sources returned.","method":"retrieval_only","execution_status":"completed","audit":{"provider":None,"model":None,"prompt_version":None,"latency_seconds":round(time.perf_counter()-started,6),"prepared_evidence":[],"failure_type":None,"failure_reason":None}}
  return {"status":"insufficient_evidence","summary":"Evidence retrieved. Connect Bifrost to perform semantic comparison; keyword matching is deliberately not used as a truth test.","freshness_score":None,"rationale":"Tavily retrieval completed; semantic assessment is not configured.","method":"retrieval_only","execution_status":"completed","audit":{"provider":None,"model":None,"prompt_version":None,"latency_seconds":round(time.perf_counter()-started,6),"prepared_evidence":[],"failure_type":None,"failure_reason":None}}
@@ -142,10 +142,16 @@ async def health():
  return {"status":"ok","service":"verityx-api","version":"0.2.0","integrations":{"tavily":bool(os.getenv("TAVILY_API_KEY")),"bifrost":bool(os.getenv("BIFROST_BASE_URL") and os.getenv("BIFROST_MODEL"))},"database":"sqlite"}
 @app.post("/api/analyze")
 async def analyze(body:AnalyzeBody):
+ request_started=time.perf_counter()
  ev,answer=await search(body.claim,body.max_results)
  result=await assess(body.claim,ev,answer)
  claims=[s.strip() for s in re.split(r"(?<=[.!?])\s+",body.claim) if len(s.strip())>12][:8] or [body.claim]
  ident=str(uuid.uuid4()); created=now()
+ result.setdefault("audit",{}).update({
+  "request_id":ident,"retrieval":{"provider":"tavily","query":body.claim,"max_results":body.max_results,"retrieved_at":created},
+  "evidence_sha256":hashlib.sha256(json.dumps(ev,sort_keys=True,ensure_ascii=False).encode("utf-8")).hexdigest(),
+  "total_request_latency_seconds":round(time.perf_counter()-request_started,6)
+ })
  with connect() as d:
   d.execute("""INSERT INTO analyses(id,claim,status,summary,freshness_score,created_at,evidence_json,claims_json,method,rationale,audit_json,execution_status)
  VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",(ident,body.claim,result["status"],result["summary"],result["freshness_score"],created,json.dumps(ev),json.dumps(claims),result["method"],result["rationale"],json.dumps(result.get("audit",{})),result.get("execution_status","completed")))
@@ -175,12 +181,18 @@ async def list_monitors():
  return [dict(r) for r in rows]
 @app.post("/api/monitors/{monitor_id}/check")
 async def check_monitor(monitor_id:str):
+ request_started=time.perf_counter()
  with connect() as d: monitor=d.execute("SELECT * FROM monitors WHERE id=?",(monitor_id,)).fetchone()
  if not monitor: raise HTTPException(404,"Monitor not found")
  ev,answer=await search(monitor["query"],5)
  result=await assess(monitor["query"],ev,answer)
  ident=str(uuid.uuid4()); created=now()
  claims=[monitor["query"]]
+ result.setdefault("audit",{}).update({
+  "request_id":ident,"retrieval":{"provider":"tavily","query":monitor["query"],"max_results":5,"retrieved_at":created},
+  "evidence_sha256":hashlib.sha256(json.dumps(ev,sort_keys=True,ensure_ascii=False).encode("utf-8")).hexdigest(),
+  "total_request_latency_seconds":round(time.perf_counter()-request_started,6)
+ })
  with connect() as d:
   d.execute("""INSERT INTO analyses(id,claim,status,summary,freshness_score,created_at,evidence_json,claims_json,method,rationale,audit_json,execution_status)
  VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",(ident,monitor["query"],result["status"],result["summary"],result["freshness_score"],created,json.dumps(ev),json.dumps(claims),result["method"],result["rationale"],json.dumps(result.get("audit",{})),result.get("execution_status","completed")))
