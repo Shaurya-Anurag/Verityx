@@ -13,7 +13,25 @@
         "rationale": "The claim identifies the final/stable release event. The official Python release page gives the stable release date as October 7, 2025, and PEP 745 separately identifies October 7, 2025 as the final release. Dates in 2024 refer to development and alpha milestones, not the final release.",
         "event_type": "final_release",
         "annotator_count": 1,
-        "adjudication": "single-annotator; requires independent review before inclusion in a held-out benchmark"
+        "adjudication": "single-annotator; requires independent review before inclusion in a held-out benchmark",
+        "gold_facts": [
+          {
+            "source_id": "S1",
+            "subject": "Python 3.14.0",
+            "event_type": "stable release",
+            "predicate": "release date",
+            "value": "Oct. 7, 2025",
+            "quote": "Release date: Oct. 7, 2025."
+          },
+          {
+            "source_id": "S2",
+            "subject": "Python 3.14.0",
+            "event_type": "final",
+            "predicate": "release date",
+            "value": "Tuesday, 2025-10-07",
+            "quote": "3.14.0 final: Tuesday, 2025-10-07"
+          }
+        ]
       },
       "evidence_snapshot": [
         {
