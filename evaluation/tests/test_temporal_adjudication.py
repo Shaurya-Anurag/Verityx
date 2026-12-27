@@ -12,6 +12,8 @@ class TemporalAdjudicationTests(unittest.TestCase):
         self.assertEqual(parse_explicit_date("2025-10-07"),date(2025,10,7))
         self.assertEqual(parse_explicit_date("October 7, 2025"),date(2025,10,7))
         self.assertEqual(parse_explicit_date("7 Oct 2025"),date(2025,10,7))
+        self.assertEqual(parse_explicit_date("Sept. 7, 2025"),date(2025,9,7))
+        self.assertEqual(parse_explicit_date("September 7th, 2025"),date(2025,9,7))
     def test_rejects_invalid_and_ambiguous_numeric_dates(self):
         self.assertIsNone(parse_explicit_date("07/10/2025"))
         self.assertIsNone(parse_explicit_date("February 30, 2025"))
@@ -39,6 +41,22 @@ class TemporalAdjudicationTests(unittest.TestCase):
     def test_unparseable_claim_date_abstains(self):
         r=adjudicate_temporal_claim("Python 3.14.0 was released recently.",[self.fact()])
         self.assertEqual(r["reason"],"claim_date_unparsed")
+    def test_release_candidate_fact_does_not_contradict_final_release_claim(self):
+        candidate=self.fact(event_type="release candidate",value="September 1, 2025",
+                            quote="Release candidate: September 1, 2025.")
+        result=adjudicate_temporal_claim("Python 3.14.0 final release was October 7, 2025.",[candidate])
+        self.assertEqual(result["status"],"insufficient_evidence")
+
+    def test_fact_date_can_be_recovered_from_verbatim_quote(self):
+        result=adjudicate_temporal_claim(
+            "Python 3.14.0 was released on October 7, 2025.",
+            [self.fact(value="date not normalized",quote="Final release: 2025-10-07")])
+        self.assertEqual(result["status"],"supported")
+
+    def test_non_list_facts_are_rejected(self):
+        with self.assertRaisesRegex(ValueError,"facts must be a list"):
+            adjudicate_temporal_claim("Python 3.14.0 was released on October 7, 2025.",None)
+
     def test_non_release_event_claim_abstains(self):
         r=adjudicate_temporal_claim("Python 3.14.0 development began on October 7, 2024.",[self.fact()])
         self.assertEqual(r["status"],"insufficient_evidence")
