@@ -156,3 +156,20 @@ canonical source URL overlap across splits, domain overlap, missing capture
 timestamps and missing retrieval metadata. Exact duplicate claims crossing
 splits are errors; near-duplicates and same-source overlap are surfaced for
 human review. Domain overlap is informational, not automatically leakage.
+
+
+## From live analyses to dataset candidates
+
+Export an individual analysis from `GET /api/analyses/{id}` and convert it to
+an unlabeled case draft:
+
+```bash
+python evaluation/create_case_draft.py analysis-export.json --case-id claim-0001 --split development --output evaluation/drafts/claim-0001.json
+```
+
+The converter preserves exact retrieved passages, source URLs, capture time,
+retrieval metadata and the evidence snapshot hash. It rejects provider-failed
+analyses and evidence/hash mismatches. It deliberately does not create
+`gold_status`, annotation rationale or gold facts. Review source suitability,
+then send the draft through the independent annotation process before adding
+it to a benchmark dataset.
