@@ -1,0 +1,32 @@
+{
+  "schema_version": "verityx_unlabeled_case_candidate_v1",
+  "id": "candidate-azure-storage-incident-2026-12-13-001",
+  "claim": "The December 2026 Azure Storage incident affected Azure Storage infrastructure across 57 public Azure regions.",
+  "split": "development",
+  "gold_status": null,
+  "annotation": null,
+  "evidence_snapshot": [
+    {
+      "source_id": "S1",
+      "title": "Post Incident Review (PIR) – Azure Storage and dependent services – Failures and unavailability in multiple regions",
+      "url": "https://azure.status.microsoft/en-us/statushistoryapi/?page=1&regionSlug=all&serviceSlug=all&shdrefreshflag=true&startDate=all",
+      "domain": "azure.status.microsoft",
+      "captured_at": null,
+      "passages": [
+        "Between 17:20 UTC on 13 December and 11:55 UTC on 14 December 2026, a subset of Azure Storage infrastructure across multiple Azure public cloud regions experienced failures that made some storage resources unavailable.",
+        "Although 57 public Azure regions experienced some impact, no more than 10% of Storage nodes in any one region were affected during the incident."
+      ]
+    }
+  ],
+  "retrieval": {
+    "provider": "manual_official_source_review",
+    "query": "Azure Storage December 2026 post incident review 57 regions",
+    "retrieved_at": null,
+    "snapshot_completeness": "Selected exact passages from Microsoft's official status history; full page not archived."
+  },
+  "provenance": {
+    "origin": "official_vendor_status_review",
+    "collected_on": "2026-12-28",
+    "notes": "Unlabeled candidate. Single vendor-authored post-incident review; no independent corroborating publisher. Verify exact claim scope and archive capture before annotation."
+  }
+}
