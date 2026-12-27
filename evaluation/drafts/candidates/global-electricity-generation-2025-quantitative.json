@@ -3,9 +3,9 @@
   "id": "candidate-global-electricity-generation-2025-quantitative-001",
   "claim_family": "quantitative_energy",
   "difficulty_tags": [
-    "unit-normalization",
+    "units",
     "time-series-comparison",
-    "data-provenance"
+    "underlying-dataset"
   ],
   "claim": "Global electricity generation in 2025 was 31.8 trillion kilowatt-hours, compared with 15.1 trillion kilowatt-hours in 2000.",
   "split": "development",
@@ -34,5 +34,11 @@
     "origin": "official_statistical_source_candidate_collection",
     "collected_on": "2026-12-28",
     "notes": "Unlabeled quantitative candidate. Preserve units, year, and EIA's description of the underlying series as recently updated."
+  },
+  "source_review": {
+    "status": "verified",
+    "reviewed_on": "2026-12-28",
+    "method": "manual_primary_source_reopen",
+    "notes": "EIA article explicitly states 31.8 trillion kWh in 2025 and 15.1 trillion kWh in 2000, citing International Energy Statistics. Underlying series still needs to be captured for reproducibility."
   }
 }
