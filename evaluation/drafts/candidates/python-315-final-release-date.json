@@ -1,0 +1,42 @@
+{
+  "schema_version": "verityx_unlabeled_case_candidate_v1",
+  "id": "candidate-python315-final-release-date-001",
+  "claim": "Python 3.15.0 was released as a stable release on October 9, 2026.",
+  "split": "development",
+  "gold_status": null,
+  "annotation": null,
+  "evidence_snapshot": [
+    {
+      "source_id": "S1",
+      "title": "Python Release Python 3.15.0",
+      "url": "https://www.python.org/downloads/release/python-3150/",
+      "domain": "www.python.org",
+      "captured_at": null,
+      "passages": [
+        "Release date: Oct. 9, 2026",
+        "This is the stable release of Python 3.15.0."
+      ]
+    },
+    {
+      "source_id": "S2",
+      "title": "PEP 790 – Python 3.15 Release Schedule",
+      "url": "https://peps.python.org/pep-0790/",
+      "domain": "peps.python.org",
+      "captured_at": null,
+      "passages": [
+        "3.15.0 final: Friday, 2026-10-09"
+      ]
+    }
+  ],
+  "retrieval": {
+    "provider": "manual_official_source_review",
+    "query": "Python 3.15.0 stable release date",
+    "retrieved_at": null,
+    "snapshot_completeness": "selected exact passages from official release page and release schedule; not full-page archival capture"
+  },
+  "provenance": {
+    "origin": "official_source_candidate_collection",
+    "collected_on": "2026-12-28",
+    "notes": "Unlabeled candidate only. Source pages are maintained by the Python project; they are not independent publishers. Verify exact passages and record capture timestamp during formal snapshotting."
+  }
+}
