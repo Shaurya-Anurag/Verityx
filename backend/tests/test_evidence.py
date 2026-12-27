@@ -1,0 +1,84 @@
+import unittest
+
+from app.evidence import compact_evidence_for_assessment
+
+
+class EvidencePreparationTests(unittest.TestCase):
+    def test_month_abbreviation_does_not_split_date(self):
+        evidence = [{
+            "title": "Official release",
+            "url": "https://www.python.org/downloads/release/python-3140",
+            "source": "www.python.org",
+            "content": "# Python 3.14.0\nRelease date: Oct. 7, 2025.\n",
+        }]
+        result = compact_evidence_for_assessment(
+            "Python 3.14.0 was released on October 7, 2024.", evidence
+        )
+        passages = result[0]["relevant_passages"]
+        self.assertTrue(any("Oct. 7, 2025" in passage for passage in passages))
+        self.assertFalse(any(passage.endswith("Oct.") for passage in passages))
+
+    def test_table_rows_remain_atomic_and_keep_version_date_binding(self):
+        evidence = [{
+            "title": "Release schedule",
+            "url": "https://www.python.org/downloads",
+            "source": "www.python.org",
+            "content": (
+                "| Version | First released | End of support |\n"
+                "| 3.14 | 2025-10-07 | 2030-10 |\n"
+                "| 3.13 | 2024-10-07 | 2029-10 |\n"
+            ),
+        }]
+        result = compact_evidence_for_assessment(
+            "Python 3.14 was first released on October 7, 2024.", evidence
+        )
+        passages = result[0]["relevant_passages"]
+        self.assertTrue(any("3.14" in p and "2025-10-07" in p for p in passages))
+        self.assertTrue(any("3.13" in p and "2024-10-07" in p for p in passages))
+
+    def test_section_heading_is_attached_to_milestone_passage(self):
+        evidence = [{
+            "title": "PEP",
+            "url": "https://peps.python.org/pep-0745",
+            "source": "peps.python.org",
+            "content": (
+                "# 3.14.0 schedule\n"
+                "- 3.14.0 alpha 1: Tuesday, 2024-10-15\n"
+                "- 3.14.0 final: Tuesday, 2025-10-07\n"
+            ),
+        }]
+        result = compact_evidence_for_assessment(
+            "Python 3.14.0 final release date", evidence
+        )
+        passages = result[0]["relevant_passages"]
+        self.assertTrue(all("3.14.0 schedule" in p for p in passages))
+        self.assertTrue(any("alpha 1" in p and "2024-10-15" in p for p in passages))
+        self.assertTrue(any("final" in p and "2025-10-07" in p for p in passages))
+
+    def test_oversized_passage_is_not_truncated_mid_fact(self):
+        evidence = [{
+            "title": "Long source",
+            "url": "https://example.com",
+            "source": "example.com",
+            "content": "Python 3.14 release date: " + ("x" * 100),
+        }]
+        result = compact_evidence_for_assessment(
+            "Python 3.14 release date", evidence, max_chars_per_source=30
+        )
+        self.assertEqual(result[0]["relevant_passages"], [])
+
+    def test_provenance_is_retained_even_without_relevant_passages(self):
+        evidence = [{
+            "title": "Unrelated source",
+            "url": "https://example.com",
+            "source": "example.com",
+            "content": "A document about an unrelated subject.",
+        }]
+        result = compact_evidence_for_assessment("Quantum computing claim", evidence)
+        self.assertEqual(result[0]["title"], "Unrelated source")
+        self.assertEqual(result[0]["url"], "https://example.com")
+        self.assertEqual(result[0]["relevant_passages"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
