@@ -72,6 +72,28 @@ class VerifyCandidateCapturesTests(unittest.TestCase):
             "The international report confirms this.",
         )
 
+
+    def test_lexical_fallback_handles_case_punctuation_and_ordinal_layout(self):
+        from evaluation.verify_candidate_captures import contains_lexical_passage
+        self.assertEqual(
+            contains_lexical_passage(
+                "the 12th day of December, 2026.",
+                "THE 12 th day of December 2026",
+            ),
+            (True, "lexical_normalized"),
+        )
+
+    def test_lexical_fallback_preserves_numeric_separators(self):
+        from evaluation.verify_candidate_captures import contains_lexical_passage
+        self.assertEqual(
+            contains_lexical_passage("3,459 estimated deaths", "3459 estimated deaths"),
+            (False, "none"),
+        )
+        self.assertEqual(
+            contains_lexical_passage("3.459 estimated deaths", "3,459 estimated deaths"),
+            (False, "none"),
+        )
+
     def test_failed_passage_includes_diagnostic_excerpt_without_accepting_approximation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
