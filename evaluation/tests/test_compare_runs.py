@@ -72,6 +72,33 @@ class CompareRunsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "run_metadata"):
                 load_run(path)
 
+    def test_latency_summary_reports_distribution_and_missing_values(self):
+        metadata = self._run("a", self.case["gold_status"])[0]
+        rows = {
+            "one": {"id": "one", "execution_status": "completed", "predicted_status": self.case["gold_status"], "latency_seconds": 1.0},
+            "two": {"id": "two", "execution_status": "completed", "predicted_status": self.case["gold_status"], "latency_seconds": 3.0},
+            "three": {"id": "three", "execution_status": "provider_error", "predicted_status": None},
+        }
+        from evaluation.compare_runs import _latency_summary
+        summary = _latency_summary(rows)
+        self.assertEqual(summary["n_with_latency"], 2)
+        self.assertEqual(summary["missing_or_invalid"], 1)
+        self.assertEqual(summary["mean_seconds"], 2.0)
+        self.assertEqual(summary["median_seconds"], 2.0)
+        self.assertEqual(summary["p95_seconds"], 3.0)
+
+    def test_latency_summary_rejects_negative_and_non_finite_values(self):
+        from evaluation.compare_runs import _latency_summary
+        rows = {
+            "a": {"latency_seconds": -1},
+            "b": {"latency_seconds": float("nan")},
+            "c": {"latency_seconds": "2"},
+        }
+        summary = _latency_summary(rows)
+        self.assertEqual(summary["n_with_latency"], 0)
+        self.assertEqual(summary["missing_or_invalid"], 3)
+        self.assertIsNone(summary["mean_seconds"])
+
 
 if __name__ == "__main__":
     unittest.main()
