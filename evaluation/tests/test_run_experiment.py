@@ -62,5 +62,18 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.assertEqual(metadata["schema_version"], "verityx_experiment_run_v1")
         self.assertTrue(metadata["run_id"])
 
+    def test_run_persists_metadata_on_each_prediction_record(self):
+        dataset = {
+            "dataset_id": "fixture", "version": "1", "status": "pilot_not_benchmark",
+            "cases": [self.case],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "run.jsonl"
+            asyncio.run(run(dataset, "retrieval_only", output, 1))
+            row = json.loads(output.read_text(encoding="utf-8").splitlines()[0])
+            self.assertEqual(row["run_metadata"]["dataset"]["case_count"], 1)
+            self.assertEqual(row["run_metadata"]["experiment"]["condition"], "retrieval_only")
+            self.assertEqual(row["run_metadata"]["dataset"]["sha256"], __import__("evaluation.dataset_manifest", fromlist=["dataset_sha256"]).dataset_sha256(dataset))
+
 if __name__ == "__main__":
     unittest.main()
