@@ -64,6 +64,7 @@ jobs:
       - run: python evaluation/dataset_manifest.py --help
       - run: python evaluation/compare_runs.py --help
       - run: python evaluation/create_case_draft.py --help
+      - run: python evaluation/audit_candidates.py evaluation/drafts/candidates
       - run: python evaluation/dataset_quality.py --help
       - run: python evaluation/export_annotation_packet.py --help
       - run: python evaluation/evaluate_annotations.py --help
