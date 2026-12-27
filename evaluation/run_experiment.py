@@ -12,6 +12,9 @@ import json
 import os
 import sys
 import time
+import subprocess
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +33,7 @@ load_dotenv(REPOSITORY_ROOT / "backend" / ".env")
 from backend.app.assessment_contract import validate_assessment_payload
 from backend.app.evidence import compact_evidence_for_assessment
 from evaluation.validate_dataset import validate_dataset
+from evaluation.dataset_manifest import dataset_sha256
 
 PROMPT_VERSION = "temporal_decision_v2"
 
@@ -177,7 +181,24 @@ async def assess_case(
         }
 
 
-async def run(dataset: dict[str, Any], condition: str, output: Path, concurrency: int) -> None:
+def build_run_metadata(dataset: dict[str, Any], condition: str, *, dataset_path: Path | None, model: str, base_url: str, max_tokens: int, timeout_seconds: float, concurrency: int) -> dict[str, Any]:
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPOSITORY_ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        commit = None
+    return {
+        "schema_version": "verityx_experiment_run_v1",
+        "run_id": str(uuid.uuid4()),
+        "started_at_utc": datetime.now(timezone.utc).isoformat(),
+        "git_commit": commit,
+        "dataset": {"dataset_id": dataset.get("dataset_id"), "version": dataset.get("version"), "status": dataset.get("status"), "case_count": len(dataset.get("cases", [])), "sha256": dataset_sha256(dataset), "source_file": dataset_path.name if dataset_path else None},
+        "experiment": {"condition": condition, "prompt_version": PROMPT_VERSION if condition != "retrieval_only" else None},
+        "model": {"provider": "bifrost_openai_compatible" if condition != "retrieval_only" else None, "name": model or None, "base_url": base_url or None, "temperature": 0.1 if condition != "retrieval_only" else None, "max_tokens": max_tokens if condition != "retrieval_only" else None},
+        "execution": {"timeout_seconds": timeout_seconds, "concurrency": concurrency},
+    }
+
+
+async def run(dataset: dict[str, Any], condition: str, output: Path, concurrency: int, *, dataset_path: Path | None = None) -> None:
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite existing experiment run: {output}")
     base_url = os.getenv("BIFROST_BASE_URL", "")
@@ -189,7 +210,9 @@ async def run(dataset: dict[str, Any], condition: str, output: Path, concurrency
     if not 128 <= max_tokens <= 2048:
         raise SystemExit("BIFROST_MAX_TOKENS must be between 128 and 2048.")
 
-    timeout = httpx.Timeout(float(os.getenv("BIFROST_TIMEOUT_SECONDS", "240")))
+    timeout_seconds = float(os.getenv("BIFROST_TIMEOUT_SECONDS", "240"))
+    timeout = httpx.Timeout(timeout_seconds)
+    run_metadata = build_run_metadata(dataset, condition, dataset_path=dataset_path, model=model, base_url=base_url, max_tokens=max_tokens, timeout_seconds=timeout_seconds, concurrency=concurrency)
     semaphore = asyncio.Semaphore(concurrency)
     async with httpx.AsyncClient(timeout=timeout) as client:
         async def bounded(case: dict[str, Any]) -> dict[str, Any]:
@@ -200,6 +223,7 @@ async def run(dataset: dict[str, Any], condition: str, output: Path, concurrency
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8", newline="\n") as handle:
         for result in results:
+            result["run_metadata"] = run_metadata
             handle.write(json.dumps(result, ensure_ascii=False) + "\n")
     failures = sum(row.get("execution_status") != "completed" for row in results)
     print(
@@ -224,7 +248,7 @@ def main() -> None:
         raise SystemExit("Invalid dataset: " + "; ".join(errors))
     if dataset.get("status") != "frozen" and not args.allow_pilot:
         raise SystemExit("Dataset is not frozen. Pass --allow-pilot only for development smoke runs.")
-    asyncio.run(run(dataset, args.condition, args.output, args.concurrency))
+    asyncio.run(run(dataset, args.condition, args.output, args.concurrency, dataset_path=args.dataset))
 
 
 if __name__ == "__main__":
