@@ -75,7 +75,12 @@ def extract_case(
         record.update(error_type="provider_error", error=f"{type(exc).__name__}: {exc}")
     else:
         try:
-            body = response.json()
+            try:
+                body = response.json()
+            except (ValueError, TypeError) as exc:
+                raise _InvalidModelResponse(f"invalid Ollama response JSON: {exc}") from exc
+            if not isinstance(body, dict):
+                raise _InvalidModelResponse("Ollama response must be a JSON object")
             message = body.get("message")
             content = message.get("content") if isinstance(message, dict) else None
             record["raw_response"] = content
