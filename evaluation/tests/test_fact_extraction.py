@@ -77,5 +77,60 @@ class FactExtractionValidationTests(unittest.TestCase):
         )
 
 
+class FactExtractionPromptTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from pathlib import Path
+        cls.case = json.loads(
+            (Path(__file__).resolve().parents[1] / "datasets" / "temporal_pilot_v0.1.json")
+            .read_text(encoding="utf-8")
+        )["cases"][0]
+
+    def test_source_builder_preserves_ids_and_exact_passages(self):
+        from evaluation.fact_extraction import build_fact_extraction_sources
+        sources = build_fact_extraction_sources(self.case)
+        self.assertEqual([source["source_id"] for source in sources], ["S1", "S2"])
+        self.assertIn("Release date: Oct. 7, 2025.", sources[0]["text"])
+        self.assertIn("3.14.0 final: Tuesday, 2025-10-07", sources[1]["text"])
+
+    def test_messages_exclude_gold_annotation_and_relation(self):
+        import json
+        from evaluation.fact_extraction import (
+            build_fact_extraction_messages,
+            build_fact_extraction_sources,
+        )
+        sources = build_fact_extraction_sources(self.case)
+        messages = build_fact_extraction_messages(self.case["claim"], sources)
+        serialized = json.dumps(messages)
+        self.assertNotIn("gold_status", serialized)
+        self.assertNotIn("annotation", serialized)
+        self.assertNotIn("direct_support_for_corrected_date", serialized)
+        self.assertNotIn("PEP 745 – Python 3.14 Release Schedule", serialized)
+
+    def test_messages_include_claim_and_exact_source_text(self):
+        import json
+        from evaluation.fact_extraction import (
+            build_fact_extraction_messages,
+            build_fact_extraction_sources,
+        )
+        sources = build_fact_extraction_sources(self.case)
+        messages = build_fact_extraction_messages(self.case["claim"], sources)
+        payload = json.loads(messages[1]["content"])
+        self.assertEqual(payload["claim"], self.case["claim"])
+        self.assertEqual(payload["sources"][0]["source_id"], "S1")
+        self.assertEqual(payload["sources"][0]["text"], sources[0]["text"])
+
+    def test_duplicate_source_ids_are_rejected(self):
+        from evaluation.fact_extraction import build_fact_extraction_sources
+        case = dict(self.case)
+        case["evidence_snapshot"] = [
+            dict(self.case["evidence_snapshot"][0]),
+            {**self.case["evidence_snapshot"][1], "source_id": "S1"},
+        ]
+        with self.assertRaisesRegex(ValueError, "duplicate source_id"):
+            build_fact_extraction_sources(case)
+
+
 if __name__ == "__main__":
     unittest.main()
