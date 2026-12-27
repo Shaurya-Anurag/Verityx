@@ -60,9 +60,9 @@ def main() -> None:
         if args.write:
             manifest = build_manifest(dataset, args.dataset)
             args.write.parent.mkdir(parents=True, exist_ok=True)
-            with args.write.open("x", encoding="utf-8", newline="\\n") as handle:
+            with args.write.open("x", encoding="utf-8", newline="\n") as handle:
                 json.dump(manifest, handle, indent=2, sort_keys=True)
-                handle.write("\\n")
+                handle.write("\n")
             print(f"MANIFEST WRITTEN: sha256={manifest['sha256']} cases={manifest['case_count']}")
         else:
             manifest = json.loads(args.verify.read_text(encoding="utf-8"))
