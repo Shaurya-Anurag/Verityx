@@ -25,6 +25,10 @@ from evaluation.fact_extraction import (
 from evaluation.validate_dataset import validate_dataset
 
 
+class _InvalidModelResponse(ValueError):
+    """The provider returned content that cannot be parsed as expected JSON."""
+
+
 def extract_case(
     client: httpx.Client,
     case: dict[str, Any],
@@ -88,28 +92,31 @@ def extract_case(
                 raise ValueError("Ollama returned empty or non-text message.content")
             if body.get("done_reason") == "length":
                 raise ValueError("generation truncated (done_reason=length)")
-            parsed = json.loads(content)
-            validated = validate_extracted_facts(parsed, sources)
-            record.update(
-                execution_status="completed",
-                validation_status="passed",
-                extracted_facts=validated["facts"],
-            )
-        except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+            try:
+                parsed = json.loads(content)
+            except (json.JSONDecodeError, TypeError) as exc:
+                raise _InvalidModelResponse(f"{type(exc).__name__}: {exc}") from exc
+            try:
+                validated = validate_extracted_facts(parsed, sources)
+            except Exception as exc:
+                record.update(
+                    execution_status="completed",
+                    validation_status="failed",
+                    error_type="validation_error",
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+            else:
+                record.update(
+                    execution_status="completed",
+                    validation_status="passed",
+                    extracted_facts=validated["facts"],
+                )
+        except _InvalidModelResponse as exc:
             record.update(
                 execution_status="completed",
                 validation_status="failed",
                 error_type="invalid_response",
-                error=f"{type(exc).__name__}: {exc}",
-            )
-        except Exception as exc:
-            # Pydantic validation and deterministic grounding failures are not
-            # provider outages; retain the raw output for diagnosis.
-            record.update(
-                execution_status="completed",
-                validation_status="failed",
-                error_type="validation_error",
-                error=f"{type(exc).__name__}: {exc}",
+                error=str(exc),
             )
     record["latency_seconds"] = round(time.perf_counter() - started, 4)
     return record
