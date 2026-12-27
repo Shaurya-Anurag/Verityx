@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Verify candidate snapshot bytes, sidecars, timestamps, hashes, and quoted passages."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import re
+import sys
+import unicodedata
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+
+class VisibleTextParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.hidden_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.casefold() in {"script", "style", "noscript"}:
+            self.hidden_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.casefold() in {"script", "style", "noscript"} and self.hidden_depth:
+            self.hidden_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if not self.hidden_depth:
+            self.parts.append(data)
+
+
+def normalize_text(value: str) -> str:
+    value = unicodedata.normalize("NFKC", html.unescape(value))
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def extract_text(body: bytes, content_type: str | None) -> tuple[str | None, str | None]:
+    kind = (content_type or "").split(";", 1)[0].strip().casefold()
+    if kind == "application/pdf" or body.startswith(b"%PDF-"):
+        try:
+            from pypdf import PdfReader
+            import io
+            reader = PdfReader(io.BytesIO(body), strict=False)
+            return normalize_text(" ".join(page.extract_text() or "" for page in reader.pages)), None
+        except Exception as exc:
+            return None, f"PDF text extraction failed: {exc}"
+    if kind in {"text/html", "application/xhtml+xml"} or b"<html" in body[:2048].lower():
+        try:
+            parser = VisibleTextParser()
+            parser.feed(body.decode("utf-8", errors="replace"))
+            return normalize_text(" ".join(parser.parts)), None
+        except Exception as exc:
+            return None, f"HTML text extraction failed: {exc}"
+    try:
+        return normalize_text(body.decode("utf-8")), None
+    except UnicodeDecodeError:
+        return None, f"unsupported non-text content type: {kind or 'unknown'}"
+
+
+def safe_snapshot_path(value: str, root: Path) -> Path:
+    candidate = (ROOT / value).resolve()
+    allowed_root = root.resolve()
+    try:
+        candidate.relative_to(allowed_root)
+    except ValueError as exc:
+        raise ValueError("snapshot path escapes the configured snapshot directory") from exc
+    return candidate
+
+
+def verify_source(source: dict[str, Any], candidate_id: str, snapshot_root: Path) -> dict[str, Any]:
+    source_id = source.get("source_id")
+    errors: list[str] = []
+    warnings: list[str] = []
+    required = ("captured_at", "snapshot_sha256", "snapshot_path")
+    for key in required:
+        if not source.get(key):
+            errors.append(f"missing {key}")
+    if errors:
+        return {"source_id": source_id, "valid": False, "errors": errors, "warnings": warnings}
+    try:
+        body_path = safe_snapshot_path(source["snapshot_path"], snapshot_root)
+        sidecar_path = body_path.with_suffix(".json")
+        body = body_path.read_bytes()
+        sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {"source_id": source_id, "valid": False, "errors": [f"cannot read snapshot/sidecar: {exc}"], "warnings": warnings}
+
+    digest = hashlib.sha256(body).hexdigest()
+    if digest != source["snapshot_sha256"]:
+        errors.append("raw snapshot SHA-256 does not match candidate metadata")
+    if sidecar.get("sha256") != digest:
+        errors.append("sidecar SHA-256 does not match raw snapshot")
+    if sidecar.get("captured_at") != source["captured_at"]:
+        errors.append("sidecar captured_at does not match candidate metadata")
+    if sidecar.get("candidate_id") != candidate_id or sidecar.get("source_id") != source_id:
+        errors.append("sidecar candidate/source identity mismatch")
+    if sidecar.get("snapshot_path") != source["snapshot_path"]:
+        errors.append("sidecar snapshot_path does not match candidate metadata")
+    if not isinstance(sidecar.get("http_status"), int) or not 200 <= sidecar["http_status"] < 300:
+        errors.append("sidecar HTTP status is not a successful 2xx response")
+
+    extracted, extraction_error = extract_text(body, sidecar.get("content_type"))
+    passage_results = []
+    if extraction_error:
+        warnings.append(extraction_error)
+    elif extracted is not None:
+        for index, passage in enumerate(source.get("passages", [])):
+            matched = normalize_text(passage) in extracted
+            passage_results.append({"index": index, "matched": matched})
+            if not matched:
+                errors.append(f"passage[{index}] not found in captured source text")
+    else:
+        warnings.append("captured bytes could not be text-extracted; quoted passages not checked")
+
+    return {
+        "source_id": source_id,
+        "valid": not errors,
+        "errors": errors,
+        "warnings": warnings,
+        "sha256": digest,
+        "byte_count": len(body),
+        "passages": passage_results,
+    }
+
+
+def verify_directory(candidate_dir: Path, snapshot_root: Path) -> dict[str, Any]:
+    files = sorted(candidate_dir.glob("*.json"))
+    reports = []
+    for path in files:
+        try:
+            candidate = json.loads(path.read_text(encoding="utf-8"))
+            candidate_id = candidate.get("id")
+            sources = candidate.get("evidence_snapshot", [])
+            if not isinstance(candidate_id, str) or not isinstance(sources, list):
+                raise ValueError("candidate id/evidence_snapshot schema is invalid")
+            source_reports = [verify_source(source, candidate_id, snapshot_root) for source in sources if isinstance(source, dict)]
+            if len(source_reports) != len(sources):
+                raise ValueError("evidence_snapshot contains a non-object source")
+            reports.append({
+                "file": path.name,
+                "candidate_id": candidate_id,
+                "valid": all(item["valid"] for item in source_reports),
+                "source_count": len(source_reports),
+                "verified_source_count": sum(item["valid"] for item in source_reports),
+                "sources": source_reports,
+            })
+        except Exception as exc:
+            reports.append({"file": path.name, "valid": False, "errors": [str(exc)]})
+    return {
+        "candidate_count": len(reports),
+        "valid_candidate_count": sum(bool(item.get("valid")) for item in reports),
+        "invalid_candidate_count": sum(not item.get("valid") for item in reports),
+        "source_count": sum(item.get("source_count", 0) for item in reports),
+        "verified_source_count": sum(item.get("verified_source_count", 0) for item in reports),
+        "candidates": reports,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--directory", type=Path, default=Path("evaluation/drafts/candidates"))
+    parser.add_argument("--snapshot-dir", type=Path, default=Path("evaluation/source_snapshots"))
+    args = parser.parse_args()
+    report = verify_directory(args.directory, args.snapshot_dir)
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    if report["invalid_candidate_count"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
