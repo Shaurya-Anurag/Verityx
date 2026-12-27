@@ -32,6 +32,7 @@ class ExperimentRunnerTests(unittest.TestCase):
     def test_retrieval_only_does_not_need_model_or_network(self):
         # The retrieval-only branch is intentionally a fixed abstention baseline.
         self.assertEqual(self.case["gold_status"], "contradicted")
+        self.assertEqual(build_evidence(self.case, "full_context")[0]["content"].count("2025"), 1)
 
 
 if __name__ == "__main__":
