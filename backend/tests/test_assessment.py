@@ -99,6 +99,12 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["rationale"])
         self.assertEqual(_FakeAsyncClient.request_seen["max_tokens"], 700)
         self.assertEqual(_FakeAsyncClient.timeout_seen.read, 240)
+        request = _FakeAsyncClient.request_seen
+        self.assertEqual(request["response_format"]["type"], "json_schema")
+        self.assertTrue(request["response_format"]["json_schema"]["strict"])
+        self.assertIn("evidence_sources", json.loads(request["messages"][1]["content"]))
+        self.assertIn("CONTRADICTS", request["messages"][0]["content"])
+        self.assertNotIn("search_answer", json.loads(request["messages"][1]["content"]))
 
     async def test_timeout_returns_explicit_safe_fallback(self):
         with patch.dict(os.environ, self.bifrost_env(), clear=True), patch("app.main.httpx.AsyncClient", _TimeoutAsyncClient):
