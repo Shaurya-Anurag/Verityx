@@ -198,7 +198,7 @@ async def run(dataset: dict[str, Any], condition: str, output: Path, concurrency
         results = await asyncio.gather(*(bounded(case) for case in dataset["cases"]))
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", encoding="utf-8", newline="\n") as handle:
+    with output.open("x", encoding="utf-8", newline="\n") as handle:
         for result in results:
             handle.write(json.dumps(result, ensure_ascii=False) + "\n")
     failures = sum(row.get("execution_status") != "completed" for row in results)
