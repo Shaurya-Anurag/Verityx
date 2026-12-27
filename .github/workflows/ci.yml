@@ -58,4 +58,6 @@ jobs:
       - run: python evaluation/evaluate_temporal.py --help
       - run: python evaluation/dataset_manifest.py --help
       - run: python evaluation/compare_runs.py --help
+      - run: python evaluation/export_annotation_packet.py --help
+      - run: python evaluation/evaluate_annotations.py --help
       - run: python -m compileall -q evaluation
