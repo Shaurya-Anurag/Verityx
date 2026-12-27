@@ -158,3 +158,26 @@ converted into semantic abstentions.
 
 A paired comparison on a tiny pilot is a pipeline smoke test, not evidence of
 model superiority. Do not interpret a one-case interval as generalizable.
+
+
+## 10. Independent annotation, agreement and adjudication
+
+Export separate blinded packets with
+`evaluation/export_annotation_packet.py`. The packet excludes existing gold
+labels, gold facts, author rationales, source-relation annotations and provenance
+notes. Each submitted JSONL annotation row carries the packet's canonical
+dataset SHA-256. Two annotation files must cover exactly the same case IDs and
+the same dataset hash.
+
+Run `evaluation/evaluate_annotations.py` before adjudication. Preserve observed
+agreement, Cohen's kappa, label marginals, confusion matrix and disagreement
+cases. Kappa is prevalence-sensitive and can be undefined; never interpret it
+without raw agreement and the label distributions. Agreement is not correctness.
+
+The tool exports a source-complete queue for disagreements. A separate reviewer
+records an adjudicated label, rationale and reviewer ID. Then
+`evaluation/finalize_annotations.py` creates a new reviewed dataset. It refuses
+to finalize if annotator IDs are identical, hashes differ, IDs are incomplete,
+or any disagreement remains unresolved. It preserves original labels and
+rationales alongside the adjudicated result. Use `--freeze` only after the
+complete dataset passes strict validation; never overwrite the source dataset.
