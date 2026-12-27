@@ -49,7 +49,7 @@ def _event_family(value: str) -> str | None:
     value = _norm(value)
     if any(word in value.split() for word in ("alpha", "beta", "rc", "candidate", "development")):
         return "pre_release"
-    if any(word in value.split() for word in ("release", "final", "stable")):
+    if any(word in value.split() for word in ("release", "released", "releases", "releasing", "final", "stable")):
         return "release"
     return None
 
