@@ -144,11 +144,13 @@ async def health():
 async def analyze(body:AnalyzeBody):
  request_started=time.perf_counter()
  ev,answer=await search(body.claim,body.max_results)
+ retrieval_completed=now()
+ retrieval_latency=time.perf_counter()-request_started
  result=await assess(body.claim,ev,answer)
  claims=[s.strip() for s in re.split(r"(?<=[.!?])\s+",body.claim) if len(s.strip())>12][:8] or [body.claim]
  ident=str(uuid.uuid4()); created=now()
  result.setdefault("audit",{}).update({
-  "request_id":ident,"retrieval":{"provider":"tavily","query":body.claim,"max_results":body.max_results,"retrieved_at":created},
+  "request_id":ident,"retrieval":{"provider":"tavily","query":body.claim,"max_results":body.max_results,"retrieved_at":retrieval_completed,"latency_seconds":round(retrieval_latency,6)},
   "evidence_sha256":hashlib.sha256(json.dumps(ev,sort_keys=True,ensure_ascii=False).encode("utf-8")).hexdigest(),
   "total_request_latency_seconds":round(time.perf_counter()-request_started,6)
  })
@@ -185,11 +187,13 @@ async def check_monitor(monitor_id:str):
  with connect() as d: monitor=d.execute("SELECT * FROM monitors WHERE id=?",(monitor_id,)).fetchone()
  if not monitor: raise HTTPException(404,"Monitor not found")
  ev,answer=await search(monitor["query"],5)
+ retrieval_completed=now()
+ retrieval_latency=time.perf_counter()-request_started
  result=await assess(monitor["query"],ev,answer)
  ident=str(uuid.uuid4()); created=now()
  claims=[monitor["query"]]
  result.setdefault("audit",{}).update({
-  "request_id":ident,"retrieval":{"provider":"tavily","query":monitor["query"],"max_results":5,"retrieved_at":created},
+  "request_id":ident,"retrieval":{"provider":"tavily","query":monitor["query"],"max_results":5,"retrieved_at":retrieval_completed,"latency_seconds":round(retrieval_latency,6)},
   "evidence_sha256":hashlib.sha256(json.dumps(ev,sort_keys=True,ensure_ascii=False).encode("utf-8")).hexdigest(),
   "total_request_latency_seconds":round(time.perf_counter()-request_started,6)
  })
