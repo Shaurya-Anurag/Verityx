@@ -1,12 +1,11 @@
 {
   "schema_version": "verityx_unlabeled_case_candidate_v1",
   "id": "candidate-india-malaria-exact-count-insufficient-evidence-001",
-  "claim_family": "insufficient_evidence_quantitative",
+  "claim_family": "quantitative_evidence_sufficiency",
   "difficulty_tags": [
     "rounded-aggregate",
-    "derived-value",
-    "precision-limit",
-    "geographic-subset"
+    "rounded-share",
+    "derived-precision"
   ],
   "claim": "The WHO World malaria report 2025 establishes that India had exactly 3,459.3 estimated malaria deaths in 2024.",
   "split": "development",
@@ -34,5 +33,11 @@
     "origin": "evidence_sufficiency_candidate_collection",
     "collected_on": "2026-12-28",
     "notes": "Unlabeled insufficiency candidate. The captured source gives a rounded regional death estimate and a rounded national share, not an exact national count. Multiplying the displayed values yields a derived decimal, not an exact source-grounded count. The full report and underlying data should be checked during formal capture; do not preassign a gold label."
+  },
+  "source_review": {
+    "status": "verified",
+    "reviewed_on": "2026-12-28",
+    "method": "manual_primary_source_reopen",
+    "notes": "WHO report passage gives 3,900 regional deaths and India's 88.7% share. Their product is 3,459.3, but rounded inputs do not establish that as an exact country-level count."
   }
 }
