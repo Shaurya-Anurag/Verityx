@@ -10,7 +10,7 @@ from evaluation.evaluate_annotations import (
 
 def annotations(labels, rationale_prefix="reason"):
     return {
-        f"case-{i}": {"label": label, "rationale": f"{rationale_prefix} {i}"}
+        f"case-{i}": {"label": label, "rationale": f"{rationale_prefix} {i}", "dataset_sha256": "a" * 64}
         for i, label in enumerate(labels)
     }
 
@@ -39,6 +39,13 @@ class AnnotationAgreementTests(unittest.TestCase):
         self.assertIsNone(report["cohen_kappa"])
         self.assertEqual(report["kappa_status"], "undefined_perfect_marginal_agreement")
 
+    def test_different_dataset_hashes_rejected(self):
+        first = annotations(["current"])
+        second = annotations(["current"])
+        second["case-0"]["dataset_sha256"] = "b" * 64
+        with self.assertRaisesRegex(ValueError, "identical dataset SHA-256"):
+            agreement_report(first, second)
+
     def test_confusion_matrix_and_disagreements(self):
         first = annotations(["current", "contradicted"])
         second = annotations(["current", "potentially_stale"])
@@ -54,7 +61,7 @@ class AnnotationAgreementTests(unittest.TestCase):
     def test_annotation_loader_rejects_duplicates(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "annotations.jsonl"
-            row = {"id": "x", "label": "current", "rationale": "supported"}
+            row = {"id": "x", "label": "current", "rationale": "supported", "dataset_sha256": "a" * 64}
             path.write_text(json.dumps(row) + "\n" + json.dumps(row) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 load_annotations(path)
@@ -62,7 +69,7 @@ class AnnotationAgreementTests(unittest.TestCase):
     def test_annotation_loader_rejects_invalid_label(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "annotations.jsonl"
-            path.write_text(json.dumps({"id": "x", "label": "maybe", "rationale": "x"}), encoding="utf-8")
+            path.write_text(json.dumps({"id": "x", "label": "maybe", "rationale": "x", "dataset_sha256": "a" * 64}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "invalid label"):
                 load_annotations(path)
 
