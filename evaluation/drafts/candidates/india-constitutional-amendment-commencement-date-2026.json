@@ -1,0 +1,43 @@
+{
+  "schema_version": "verityx_unlabeled_case_candidate_v1",
+  "id": "candidate-india-107th-amendment-commencement-date-001",
+  "claim": "The provisions of India's Constitution (One Hundred and Seventh Amendment) Act, 2026 came into force on December 10, 2026.",
+  "split": "development",
+  "gold_status": null,
+  "annotation": null,
+  "evidence_snapshot": [
+    {
+      "source_id": "S1",
+      "title": "The Gazette of India Extraordinary – S.O. 6787(E)",
+      "url": "https://egazette.gov.in/WriteReadData/2026/278700.pdf",
+      "domain": "egazette.gov.in",
+      "captured_at": null,
+      "passages": [
+        "New Delhi, the 12th December, 2026",
+        "the Central Government hereby appoints the 12th day of December, 2026 as the date on which the provisions of the said Act shall come into force."
+      ]
+    },
+    {
+      "source_id": "S2",
+      "title": "PIB – Delimitation and Women Reservation: Understanding the Three-Act Legislative Package",
+      "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=161045&id=161045&lang=2&reg=48",
+      "domain": "pib.gov.in",
+      "captured_at": null,
+      "passages": [
+        "10 December, 2026 | Ratification by the required one-half of the States, 14 of 28, is completed.",
+        "The President gave assent to all three Bills on 12 December 2026, completing the legislative process."
+      ]
+    }
+  ],
+  "retrieval": {
+    "provider": "manual_official_source_review",
+    "query": "Constitution 107th Amendment Act 2026 commencement notification December 12 2026",
+    "retrieved_at": null,
+    "snapshot_completeness": "Selected exact passages from Gazette notification and PIB explainer; full documents not archived."
+  },
+  "provenance": {
+    "origin": "official_government_source_review",
+    "collected_on": "2026-12-28",
+    "notes": "Unlabeled adversarial temporal candidate designed to distinguish ratification date from statutory commencement date. Gazette is the controlling commencement notification. Gazette and PIB are official government sources, not independent publishers. Verify underlying Act identity and exact source capture before annotation."
+  }
+}
