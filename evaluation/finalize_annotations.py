@@ -30,7 +30,7 @@ def finalize_dataset(
 ) -> dict[str, Any]:
     if not annotator_a.strip() or not annotator_b.strip() or annotator_a.strip() == annotator_b.strip():
         raise ValueError("two distinct, non-empty annotator IDs are required")
-    errors = validate_dataset(dataset)
+    errors = validate_dataset(dataset, require_annotations=False)
     if errors:
         raise ValueError("Invalid source dataset: " + "; ".join(errors))
 
