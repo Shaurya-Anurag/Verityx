@@ -1,0 +1,43 @@
+{
+  "schema_version": "verityx_unlabeled_case_candidate_v1",
+  "id": "candidate-django60-release-date-001",
+  "claim": "Django 6.0 was released on December 3, 2025.",
+  "split": "development",
+  "gold_status": null,
+  "annotation": null,
+  "evidence_snapshot": [
+    {
+      "source_id": "S1",
+      "title": "Django 6.0 released",
+      "url": "https://www.djangoproject.com/weblog/2025/dec/03/django-60-released/",
+      "domain": "www.djangoproject.com",
+      "captured_at": null,
+      "passages": [
+        "The Django team is happy to announce the release of Django 6.0.",
+        "Posted by Natalia Bidart on Dec. 3, 2025."
+      ]
+    },
+    {
+      "source_id": "S2",
+      "title": "Django 6.0 release notes",
+      "url": "https://docs.djangoproject.com/en/6.0/releases/6.0/",
+      "domain": "docs.djangoproject.com",
+      "captured_at": null,
+      "passages": [
+        "December 3, 2025",
+        "Welcome to Django 6.0!"
+      ]
+    }
+  ],
+  "retrieval": {
+    "provider": "manual_official_source_review",
+    "query": "Django 6.0 release date",
+    "retrieved_at": null,
+    "snapshot_completeness": "selected exact passages from official announcement and release notes; not full-page archival capture"
+  },
+  "provenance": {
+    "origin": "official_source_candidate_collection",
+    "collected_on": "2026-12-28",
+    "notes": "Unlabeled candidate only. Announcement and documentation belong to the Django project and should not be treated as independent publishers. Verify exact passages and record capture timestamp during formal snapshotting."
+  }
+}
