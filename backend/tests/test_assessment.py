@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import httpx
 
-from app.main import assess
+from app.main import assess, _compact_evidence_for_assessment
 
 
 VALID = {
@@ -50,6 +50,40 @@ class _TimeoutAsyncClient(_FakeAsyncClient):
     async def post(self, url, headers=None, json=None):
         raise httpx.ReadTimeout("simulated gateway read timeout")
 
+
+    def test_compaction_preserves_claim_relevant_release_milestones(self):
+        evidence = [
+            {
+                "title": "Official release",
+                "url": "https://www.python.org/downloads/release/python-3140",
+                "source": "www.python.org",
+                "score": 0.9,
+                "content": (
+                    "Python 3.14.0 stable release. Release date: Oct. 7, 2025. "
+                    "Unrelated note: Python 3.16 planned for 2027."
+                ),
+            }
+        ]
+        compact = _compact_evidence_for_assessment(
+            "Python 3.14.0 was released on October 7, 2024.", evidence
+        )
+        self.assertEqual(len(compact), 1)
+        self.assertEqual(compact[0]["url"], evidence[0]["url"])
+        passages = " ".join(compact[0]["relevant_passages"])
+        self.assertIn("2025", passages)
+        self.assertTrue(compact[0]["relevant_passages"])
+
+    def test_compaction_keeps_source_identity_when_no_passage_matches(self):
+        evidence = [{
+            "title": "Unrelated source",
+            "url": "https://example.com",
+            "source": "example.com",
+            "content": "A document about an unrelated subject.",
+        }]
+        compact = _compact_evidence_for_assessment("Quantum computing claim", evidence)
+        self.assertEqual(compact[0]["title"], "Unrelated source")
+        self.assertEqual(compact[0]["url"], "https://example.com")
+        self.assertEqual(compact[0]["relevant_passages"], [])
 
 class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
