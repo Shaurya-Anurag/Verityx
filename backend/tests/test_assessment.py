@@ -51,6 +51,7 @@ class _TimeoutAsyncClient(_FakeAsyncClient):
         raise httpx.ReadTimeout("simulated gateway read timeout")
 
 
+class EvidenceCompactionTests(unittest.TestCase):
     def test_compaction_preserves_claim_relevant_release_milestones(self):
         evidence = [
             {
