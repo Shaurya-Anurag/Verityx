@@ -47,6 +47,29 @@ def normalize_text(value: str) -> str:
     value = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", value)
     return re.sub(r"\s+", " ", value).strip()
 
+def normalize_lexical_text(value: str) -> str:
+    """Normalize typography while preserving word order and numeric separators.
+
+    This fallback tolerates case, punctuation, HTML/PDF spacing, and ordinal
+    layout differences. Numeric separators remain significant (e.g. 3,459
+    is not treated as 3459 or 3.459).
+    """
+    value = normalize_text(value).casefold()
+    value = re.sub(r"(?<=\d)\s+(?=(?:st|nd|rd|th)\b)", "", value)
+    tokens = re.findall(r"\d+(?:[.,]\d+)*|[^\W\d_]+", value, flags=re.UNICODE)
+    return " ".join(tokens)
+
+
+def contains_lexical_passage(passage: str, extracted: str) -> tuple[bool, str]:
+    """Return exact or typography-normalized contiguous passage match."""
+    if normalize_text(passage) in extracted:
+        return True, "exact"
+    target = normalize_lexical_text(passage)
+    source = normalize_lexical_text(extracted)
+    if target and f" {target} " in f" {source} ":
+        return True, "lexical_normalized"
+    return False, "none"
+
 
 def closest_text_matches(passage: str, extracted: str, limit: int = 3) -> list[dict[str, Any]]:
     """Return bounded diagnostic excerpts only; approximate matches never verify evidence."""
@@ -170,14 +193,23 @@ def verify_source(source: dict[str, Any], candidate_id: str, snapshot_root: Path
         warnings.append(extraction_error or "captured bytes could not be text-extracted")
         errors.append("quoted passages were not verified; source cannot be marked valid")
     else:
+        used_normalized_match = False
         for index, passage in enumerate(source.get("passages", [])):
-            matched = normalize_text(passage) in extracted
-            result = {"index": index, "matched": matched}
+            matched, match_mode = contains_lexical_passage(passage, extracted)
+            result = {"index": index, "matched": matched, "match_mode": match_mode}
             if not matched:
                 passage_check_status = "failed"
                 result["closest_matches"] = closest_text_matches(passage, extracted)
                 errors.append(f"passage[{index}] not found in captured source text")
+            elif match_mode == "lexical_normalized":
+                used_normalized_match = True
             passage_results.append(result)
+        if passage_check_status != "failed" and used_normalized_match:
+            passage_check_status = "verified_normalized"
+            warnings.append(
+                "one or more passages matched after case/punctuation/layout normalization; "
+                "inspect original source before benchmark promotion"
+            )
 
     return {
         "source_id": source_id,
