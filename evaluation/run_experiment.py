@@ -178,6 +178,8 @@ async def assess_case(
 
 
 async def run(dataset: dict[str, Any], condition: str, output: Path, concurrency: int) -> None:
+    if output.exists():
+        raise FileExistsError(f"Refusing to overwrite existing experiment run: {output}")
     base_url = os.getenv("BIFROST_BASE_URL", "")
     model = os.getenv("BIFROST_MODEL", "")
     api_key = os.getenv("BIFROST_API_KEY", "")
