@@ -34,5 +34,11 @@
     "origin": "official_source_candidate_collection",
     "collected_on": "2026-12-28",
     "notes": "Unlabeled policy candidate. Distinguishes entry into force from general application and enumerated early-applying provisions. Do not collapse the dates."
+  },
+  "source_review": {
+    "status": "verified",
+    "reviewed_on": "2026-12-28",
+    "method": "manual_primary_source_reopen",
+    "notes": "Official Journal PDF Article 52 confirms general application from 1 January 2027 and the listed provisions from 12 July 2026. The entry-into-force rule is distinct from both application dates."
   }
 }
