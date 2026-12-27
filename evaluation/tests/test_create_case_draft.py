@@ -51,6 +51,12 @@ class CreateCaseDraftTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "HTTP"):
             build_case_draft(analysis, case_id="case-001")
 
+    def test_malformed_retrieval_audit_does_not_crash(self):
+        analysis = self._analysis()
+        analysis["audit"]["retrieval"] = "unexpected"
+        draft = build_case_draft(analysis, case_id="case-001")
+        self.assertEqual(draft["retrieval"]["query"], analysis["claim"])
+
     def test_rejects_missing_source_passage(self):
         analysis = self._analysis()
         analysis["evidence"][0]["content"] = " "
