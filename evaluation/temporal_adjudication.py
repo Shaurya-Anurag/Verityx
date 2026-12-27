@@ -14,6 +14,7 @@ MONTHS = {name.lower(): number for number, name in enumerate(
     ("", "January", "February", "March", "April", "May", "June", "July",
      "August", "September", "October", "November", "December")) if name}
 MONTHS.update({name[:3].lower(): number for name, number in list(MONTHS.items()) if len(name) > 3})
+MONTHS["sept"] = 9
 
 def parse_explicit_date(text: str) -> date | None:
     """Parse unambiguous ISO or English month-name dates; reject ambiguous forms."""
@@ -63,6 +64,8 @@ def adjudicate_temporal_claim(claim: str, facts: list[dict[str, Any]]) -> dict[s
     """Return supported/contradicted/insufficient_evidence with an audit trail."""
     if not isinstance(claim, str) or not claim.strip():
         raise ValueError("claim must be a non-empty string")
+    if not isinstance(facts, list):
+        raise ValueError("facts must be a list of extracted fact objects")
     claim_date = parse_explicit_date(claim)
     if claim_date is None:
         return {"status":"insufficient_evidence","reason":"claim_date_unparsed",
