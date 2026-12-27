@@ -104,6 +104,7 @@ async def assess_case(
     if condition == "retrieval_only":
         return {
             "id": case["id"],
+            "execution_status": "completed",
             "predicted_status": "insufficient_evidence",
             "method": condition,
             "latency_seconds": 0.0,
@@ -153,6 +154,7 @@ async def assess_case(
         result = validate_assessment_payload(json.loads(content))
         return {
             "id": case["id"],
+            "execution_status": "completed",
             "predicted_status": result["status"],
             "summary": result["summary"],
             "rationale": result["rationale"],
@@ -165,7 +167,8 @@ async def assess_case(
     except Exception as exc:
         return {
             "id": case["id"],
-            "predicted_status": "insufficient_evidence",
+            "execution_status": "provider_error",
+            "predicted_status": None,
             "method": condition,
             "prompt_version": PROMPT_VERSION,
             "model": model,
@@ -196,8 +199,11 @@ async def run(dataset: dict[str, Any], condition: str, output: Path, concurrency
     with output.open("w", encoding="utf-8", newline="\n") as handle:
         for result in results:
             handle.write(json.dumps(result, ensure_ascii=False) + "\n")
-    failures = sum(bool(row.get("error")) for row in results)
-    print(f"Wrote {len(results)} predictions to {output}; provider failures={failures}")
+    failures = sum(row.get("execution_status") != "completed" for row in results)
+    print(
+        f"Wrote {len(results)} experiment records to {output}; "
+        f"completed={len(results) - failures}; provider failures={failures}"
+    )
 
 
 def main() -> None:
