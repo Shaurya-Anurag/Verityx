@@ -27,6 +27,8 @@ def build_annotation_dataset(
         candidate_id = candidate.get("id")
         if not isinstance(candidate_id, str) or not candidate_id.strip():
             raise ValueError(f"{path.name}: candidate id is missing")
+        if candidate.get("gold_status") is not None or candidate.get("annotation") is not None:
+            raise ValueError(f"{path.name}: candidate must remain unlabeled before independent annotation")
         sources = candidate.get("evidence_snapshot")
         if not isinstance(sources, list) or not sources:
             raise ValueError(f"{path.name}: evidence_snapshot must be non-empty")
@@ -36,8 +38,6 @@ def build_annotation_dataset(
             for field in ("captured_at", "snapshot_sha256", "snapshot_path"):
                 if not source.get(field):
                     raise ValueError(f"{path.name}/{source.get('source_id')}: missing captured {field}")
-        if candidate.get("gold_status") is not None or candidate.get("annotation") is not None:
-            raise ValueError(f"{path.name}: candidate must remain unlabeled before independent annotation")
         provenance = candidate.get("provenance")
         if not isinstance(provenance, dict) or not provenance.get("origin"):
             raise ValueError(f"{path.name}: provenance.origin is required")
