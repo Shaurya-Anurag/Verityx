@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from evaluation.evaluate import LABELS, evaluate, load_records
+from evaluation.evaluate import LABELS, bootstrap_confidence_intervals, evaluate, load_records
 
 
 class EvaluationTests(unittest.TestCase):
@@ -29,6 +29,25 @@ class EvaluationTests(unittest.TestCase):
         report = evaluate(rows)
         self.assertEqual(report["decisive_coverage"], 0.0)
         self.assertIsNone(report["accuracy_on_decisive_predictions"])
+
+    def test_bootstrap_is_reproducible_for_fixed_seed(self):
+        rows = [
+            {"id": "1", "expected_status": "current", "predicted_status": "current"},
+            {"id": "2", "expected_status": "contradicted", "predicted_status": "insufficient_evidence"},
+            {"id": "3", "expected_status": "potentially_stale", "predicted_status": "potentially_stale"},
+        ]
+        first = bootstrap_confidence_intervals(rows, n_bootstrap=200, seed=7)
+        second = bootstrap_confidence_intervals(rows, n_bootstrap=200, seed=7)
+        self.assertEqual(first, second)
+        self.assertEqual(first["replicates"], 200)
+        self.assertLessEqual(first["accuracy"]["lower"], first["accuracy"]["upper"])
+
+    def test_bootstrap_rejects_invalid_parameters(self):
+        rows = [{"id": "1", "expected_status": "current", "predicted_status": "current"}]
+        with self.assertRaisesRegex(ValueError, "at least 100"):
+            bootstrap_confidence_intervals(rows, n_bootstrap=10)
+        with self.assertRaisesRegex(ValueError, "confidence"):
+            bootstrap_confidence_intervals(rows, confidence=1.0)
 
     def test_empty_records_rejected(self):
         with self.assertRaisesRegex(ValueError, "empty"):
