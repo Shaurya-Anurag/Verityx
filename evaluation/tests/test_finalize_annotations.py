@@ -46,6 +46,17 @@ class FinalizeAnnotationsTests(unittest.TestCase):
         self.assertEqual(result["status"], "pilot_not_benchmark")
         self.assertEqual(case["annotation"]["independent_annotations"]["A"]["label"], "contradicted")
 
+    def test_pre_annotation_dataset_can_be_finalized_without_seed_labels(self):
+        import copy
+        source = copy.deepcopy(self.dataset)
+        for case in source["cases"]:
+            case.pop("gold_status", None)
+            case.pop("annotation", None)
+        first, second = self._pair()
+        result = finalize_dataset(source, first, second, annotator_a="A", annotator_b="B")
+        self.assertEqual(result["cases"][0]["gold_status"], "contradicted")
+        self.assertEqual(result["cases"][0]["annotation"]["annotator_count"], 2)
+
     def test_disagreement_requires_adjudication_queue(self):
         first, second = self._pair("contradicted", "current")
         with self.assertRaisesRegex(ValueError, "queue is required"):
