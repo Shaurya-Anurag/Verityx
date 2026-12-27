@@ -15,6 +15,7 @@ import ipaddress
 import json
 import re
 import socket
+import ssl
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +23,7 @@ from typing import Any, Callable
 from urllib.parse import urljoin, urlsplit
 
 import httpx
+import truststore
 
 REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 MAX_REDIRECTS = 5
@@ -152,7 +154,9 @@ def main() -> None:
     if args.timeout <= 0 or args.max_bytes <= 0:
         parser.error("--timeout and --max-bytes must be positive")
     reports = []
-    with httpx.Client(timeout=args.timeout, follow_redirects=False, trust_env=False, headers={"User-Agent": "VerityX-Research-Source-Capture/1.0"}) as client:
+    # Use the operating system trust store. TLS verification remains enabled.
+    tls_context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    with httpx.Client(timeout=args.timeout, follow_redirects=False, trust_env=False, verify=tls_context, headers={"User-Agent": "VerityX-Research-Source-Capture/1.0"}) as client:
         for candidate_path in sorted(args.directory.glob("*.json")):
             try:
                 reports.append(capture_candidate(candidate_path, args.snapshot_dir, client, max_bytes=args.max_bytes))
