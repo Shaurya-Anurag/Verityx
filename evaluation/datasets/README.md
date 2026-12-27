@@ -39,3 +39,14 @@ but must not be presented as independently adjudicated ground truth.
 - Test: freeze before final experiments; do not tune against test outcomes.
 
 Keep related claims about the same underlying fact in one split to prevent leakage.
+
+
+## Independent annotation artifacts
+
+Do not store reviewer-specific annotations inside the source dataset while
+reviewers are still working. Export blinded packets into an ignored/local
+annotations workspace, collect one JSONL submission per reviewer, then run the
+agreement tool. Preserve the original submissions and agreement report as
+separate versioned research artifacts only after review of privacy and
+contribution permissions. Adjudicated labels must be recorded separately from
+the two original labels.
