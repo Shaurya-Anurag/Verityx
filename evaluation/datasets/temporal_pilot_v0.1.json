@@ -1,0 +1,58 @@
+{
+  "dataset_id": "verityx-temporal-pilot-v0.1",
+  "version": "0.1.0",
+  "status": "pilot_not_benchmark",
+  "description": "A single manually reviewed temporal-release case frozen from the VerityX Python 3.14 investigation. This is a pipeline smoke fixture, not a statistically meaningful benchmark.",
+  "cases": [
+    {
+      "id": "temporal-python314-final-release-date-001",
+      "split": "development",
+      "claim": "Python 3.14.0 was released on October 7, 2024.",
+      "gold_status": "contradicted",
+      "annotation": {
+        "rationale": "The claim identifies the final/stable release event. The official Python release page gives the stable release date as October 7, 2025, and PEP 745 separately identifies October 7, 2025 as the final release. Dates in 2024 refer to development and alpha milestones, not the final release.",
+        "event_type": "final_release",
+        "annotator_count": 1,
+        "adjudication": "single-annotator; requires independent review before inclusion in a held-out benchmark"
+      },
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "Python Release Python 3.14.0",
+          "url": "https://www.python.org/downloads/release/python-3140",
+          "domain": "www.python.org",
+          "captured_at": null,
+          "passages": [
+            "This is the stable release of Python 3.14.0.",
+            "Release date: Oct. 7, 2025."
+          ],
+          "relation": "direct_support_for_corrected_date"
+        },
+        {
+          "source_id": "S2",
+          "title": "PEP 745 – Python 3.14 Release Schedule",
+          "url": "https://peps.python.org/pep-0745",
+          "domain": "peps.python.org",
+          "captured_at": null,
+          "passages": [
+            "3.14 development begins: Wednesday, 2024-05-08",
+            "3.14.0 alpha 1: Tuesday, 2024-10-15",
+            "3.14.0 final: Tuesday, 2025-10-07"
+          ],
+          "relation": "distinguishes_development_alpha_and_final_events"
+        }
+      ],
+      "retrieval": {
+        "provider": "Tavily",
+        "query": "Python 3.14.0 was released on October 7, 2024.",
+        "max_results": 5,
+        "snapshot_completeness": "selected_passages_from_stored_analysis; not full raw provider payload"
+      },
+      "provenance": {
+        "origin": "conversation investigation 2026-12-27",
+        "analysis_id": "0659c552-d3c0-4118-b431-fe98b6df317e",
+        "notes": "The source passages were inspected from the stored analysis and compacted evidence output. Capture timestamps were not available, so captured_at is null rather than fabricated."
+      }
+    }
+  ]
+}
