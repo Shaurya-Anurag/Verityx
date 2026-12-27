@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from evaluation.verify_candidate_captures import verify_directory, verify_source
+from evaluation.verify_candidate_captures import closest_text_matches, normalize_text, verify_directory, verify_source
 
 
 class VerifyCandidateCapturesTests(unittest.TestCase):
@@ -65,6 +65,31 @@ class VerifyCandidateCapturesTests(unittest.TestCase):
                 report = verify_source(source, candidate_id, root / "evaluation/source_snapshots")
             self.assertFalse(report["valid"])
             self.assertTrue(any("passage[0]" in error for error in report["errors"]))
+
+    def test_normalization_handles_pdf_line_wrap_and_unicode_noise(self):
+        self.assertEqual(
+            normalize_text("The inter-\\nnational report\\u00ad confirms\\u200b this."),
+            "The international report confirms this.",
+        )
+
+    def test_failed_passage_includes_diagnostic_excerpt_without_accepting_approximation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            candidate_id, source, _ = self.write_capture(root)
+            source["passages"] = ["Official release date: October 10, 2026."]
+            with patch("evaluation.verify_candidate_captures.ROOT", root):
+                report = verify_source(source, candidate_id, root / "evaluation/source_snapshots")
+            self.assertFalse(report["valid"])
+            self.assertEqual(report["passage_check_status"], "failed")
+            self.assertTrue(report["passages"][0]["closest_matches"])
+
+    def test_closest_matches_are_diagnostic_only(self):
+        matches = closest_text_matches(
+            "Django 6.0 was released on December 3, 2025.",
+            "Django 6.0 was announced on December 3, 2025.",
+        )
+        self.assertTrue(matches)
+        self.assertLess(matches[0]["similarity"], 1.0)
 
     def test_directory_counts_verified_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
