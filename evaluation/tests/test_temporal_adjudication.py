@@ -47,6 +47,30 @@ class TemporalAdjudicationTests(unittest.TestCase):
         result=adjudicate_temporal_claim("Python 3.14.0 final release was October 7, 2025.",[candidate])
         self.assertEqual(result["status"],"insufficient_evidence")
 
+    def test_alpha_and_beta_are_not_interchangeable(self):
+        alpha=self.fact(event_type="alpha release",value="October 7, 2025")
+        result=adjudicate_temporal_claim(
+            "Python 3.14.0 beta release was October 7, 2025.",[alpha])
+        self.assertEqual(result["status"],"insufficient_evidence")
+
+    def test_maintenance_release_does_not_match_generic_release_claim(self):
+        maintenance=self.fact(event_type="maintenance release",value="October 7, 2025")
+        result=adjudicate_temporal_claim(
+            "Python 3.14.0 was released on October 7, 2025.",[maintenance])
+        self.assertEqual(result["status"],"insufficient_evidence")
+
+    def test_security_release_does_not_match_generic_release_claim(self):
+        security=self.fact(event_type="security release",value="October 7, 2025")
+        result=adjudicate_temporal_claim(
+            "Python 3.14.0 was released on October 7, 2025.",[security])
+        self.assertEqual(result["status"],"insufficient_evidence")
+
+    def test_matching_alpha_event_can_be_supported(self):
+        alpha=self.fact(event_type="alpha release",value="October 7, 2025")
+        result=adjudicate_temporal_claim(
+            "Python 3.14.0 alpha release was October 7, 2025.",[alpha])
+        self.assertEqual(result["status"],"supported")
+
     def test_fact_date_can_be_recovered_from_verbatim_quote(self):
         result=adjudicate_temporal_claim(
             "Python 3.14.0 was released on October 7, 2025.",
