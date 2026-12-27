@@ -87,3 +87,40 @@ unscored; they are never converted into `insufficient_evidence`. A completed
 adjudicator decision of `insufficient_evidence` is a semantic abstention and
 remains a real prediction. This distinction is required when reporting coverage
 and failure rates.
+
+
+## Independent human annotation workflow
+
+Export a blinded packet for each reviewer. The exporter removes gold labels,
+gold facts, author rationales, provenance notes and source-relation annotations.
+It preserves the exact claim and evidence passages and binds the packet to the
+canonical dataset SHA-256.
+
+```bash
+python evaluation/export_annotation_packet.py evaluation/datasets/temporal_pilot_v0.1.json --annotator-id reviewer_1 --output evaluation/annotations/reviewer_1_packet.json
+python evaluation/export_annotation_packet.py evaluation/datasets/temporal_pilot_v0.1.json --annotator-id reviewer_2 --output evaluation/annotations/reviewer_2_packet.json
+```
+
+Each reviewer independently returns JSONL records with this shape:
+
+```json
+{"id":"case-001","label":"contradicted","rationale":"Source S1 directly establishes ..."}
+```
+
+Do not share reviewer packets or rationales before both annotation files are
+complete. Calculate pre-adjudication agreement and create a disagreement queue:
+
+```bash
+python evaluation/evaluate_annotations.py evaluation/annotations/reviewer_1.jsonl evaluation/annotations/reviewer_2.jsonl --annotator-a reviewer_1 --annotator-b reviewer_2 --report evaluation/annotations/agreement.json --dataset evaluation/datasets/benchmark_v1.json --disagreements-out evaluation/annotations/adjudication_queue.json
+```
+
+The report includes raw agreement, expected chance agreement, Cohen's kappa,
+label distributions, a confusion matrix and case-level disagreements. The
+queue includes only disagreements, with the original evidence snapshot and both
+independent rationales; adjudication fields are intentionally blank.
+
+Cohen's kappa is descriptive and prevalence-sensitive. Report it alongside raw
+agreement, label counts, sample size and disagreement cases. Agreement does not
+establish correctness. Preserve original annotations and adjudication separately;
+never overwrite independent labels with the adjudicated label. The current
+one-case pilot is not sufficient to estimate reliable inter-annotator agreement.
