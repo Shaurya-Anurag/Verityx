@@ -52,7 +52,9 @@ class FinalizeAnnotationsTests(unittest.TestCase):
         for case in source["cases"]:
             case.pop("gold_status", None)
             case.pop("annotation", None)
-        first, second = self._pair()
+        digest = dataset_sha256(source)
+        first = {self.case_id: {"label": "contradicted", "rationale": "A", "dataset_sha256": digest}}
+        second = {self.case_id: {"label": "contradicted", "rationale": "B", "dataset_sha256": digest}}
         result = finalize_dataset(source, first, second, annotator_a="A", annotator_b="B")
         self.assertEqual(result["cases"][0]["gold_status"], "contradicted")
         self.assertEqual(result["cases"][0]["annotation"]["annotator_count"], 2)
