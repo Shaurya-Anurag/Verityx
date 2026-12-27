@@ -97,7 +97,7 @@ directly from captured candidates:
 
 ```bash
 python evaluation/build_annotation_dataset.py --output evaluation/datasets/candidate_pilot_v0.1.json
-python evaluation/validate_dataset.py evaluation/datasets/candidate_pilot_v0.1.json
+python evaluation/validate_dataset.py evaluation/datasets/candidate_pilot_v0.1.json --pre-annotation
 python evaluation/export_annotation_packet.py evaluation/datasets/candidate_pilot_v0.1.json --annotator-id reviewer_1 --output evaluation/annotations/reviewer_1_packet.json
 python evaluation/export_annotation_packet.py evaluation/datasets/candidate_pilot_v0.1.json --annotator-id reviewer_2 --output evaluation/annotations/reviewer_2_packet.json
 ```
