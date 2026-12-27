@@ -110,3 +110,12 @@ Cohen's kappa is prevalence-sensitive and can be undefined when expected
 chance agreement is 1.0. In that case report the undefined value, raw agreement
 and label distributions; do not force a numeric kappa. Agreement measures
 reproducibility between annotators, not truth or evidence quality.
+
+
+Every submitted annotation row must also include the exact `dataset_sha256`
+from the blinded packet. This prevents agreement calculations across different
+evidence snapshots. Use the finalization tool only after calculating agreement
+and completing all disagreement adjudications. The finalizer preserves both
+independent labels and rationales, records the adjudicator separately, and
+creates a new dataset file rather than overwriting the source. A dataset should
+be marked frozen only after the entire intended benchmark is reviewed.
