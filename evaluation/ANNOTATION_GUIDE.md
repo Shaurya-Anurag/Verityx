@@ -91,3 +91,22 @@ before changing prompts, heuristics or model settings.
 - Do not claim inter-annotator agreement unless it is calculated from independent
   labels before adjudication.
 - Do not treat one case or a tiny pilot as a performance benchmark.
+
+
+## Machine-readable independent annotation
+
+Use `evaluation/export_annotation_packet.py` to create one blinded packet per
+reviewer. Packets exclude gold_status, gold_facts, author annotation rationale,
+source relation labels and provenance notes. Reviewers must receive separate
+copies and must not discuss cases before submission.
+
+Each reviewer submits JSONL with `id`, `label`, and `rationale`. Run
+`evaluation/evaluate_annotations.py` before adjudication. Preserve the resulting
+agreement report and original annotation files. The disagreement queue is a
+separate artifact; adjudicators fill its adjudication fields without editing
+either independent annotation.
+
+Cohen's kappa is prevalence-sensitive and can be undefined when expected
+chance agreement is 1.0. In that case report the undefined value, raw agreement
+and label distributions; do not force a numeric kappa. Agreement measures
+reproducibility between annotators, not truth or evidence quality.
