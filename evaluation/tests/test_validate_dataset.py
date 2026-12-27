@@ -15,6 +15,13 @@ class DatasetValidationTests(unittest.TestCase):
     def test_temporal_pilot_fixture_is_valid_as_a_pilot(self):
         self.assertEqual(validate_dataset(self.fixture), [])
 
+    def test_pre_annotation_dataset_can_omit_gold_labels_and_rationales(self):
+        data = copy.deepcopy(self.fixture)
+        data["cases"][0].pop("gold_status")
+        data["cases"][0].pop("annotation")
+        self.assertEqual(validate_dataset(data, require_annotations=False), [])
+        self.assertTrue(any("gold_status" in error for error in validate_dataset(data)))
+
     def test_duplicate_case_ids_are_rejected(self):
         data = copy.deepcopy(self.fixture)
         data["cases"].append(copy.deepcopy(data["cases"][0]))
