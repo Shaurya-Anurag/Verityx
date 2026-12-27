@@ -1,0 +1,37 @@
+{
+  "schema_version": "verityx_unlabeled_case_candidate_v1",
+  "id": "candidate-india-malaria-exact-count-insufficient-evidence-001",
+  "claim_family": "insufficient_evidence_quantitative",
+  "difficulty_tags": [
+    "rounded-aggregate",
+    "derived-value",
+    "geographic-subset"
+  ],
+  "claim": "The WHO World malaria report 2025 states that India had exactly 1,979,100 estimated malaria cases in 2024.",
+  "split": "development",
+  "gold_status": null,
+  "annotation": null,
+  "evidence_snapshot": [
+    {
+      "source_id": "S1",
+      "title": "World malaria report 2025",
+      "url": "https://cdn.who.int/media/docs/default-source/malaria/world-malaria-reports/world-malaria-report-2025-mobile-app.pdf",
+      "domain": "cdn.who.int",
+      "captured_at": null,
+      "passages": [
+        "In 2024, there were 2.7 million malaria cases in six endemic countries in the WHO South-East Asia Region (Table 2.7), which accounted for less than 1% of cases globally. India accounted for 73.3% of all cases in the region."
+      ]
+    }
+  ],
+  "retrieval": {
+    "provider": "manual_official_source_review",
+    "query": "WHO World malaria report 2025 India 2024 estimated malaria cases 73.3 percent South-East Asia",
+    "retrieved_at": null,
+    "snapshot_completeness": "selected regional aggregate and rounded share passage only; no exact India case count captured in this evidence snapshot"
+  },
+  "provenance": {
+    "origin": "evidence_sufficiency_candidate_collection",
+    "collected_on": "2026-12-28",
+    "notes": "Unlabeled insufficiency candidate. The exact figure in the claim is not stated in the captured passage; multiplying rounded 2.7 million by 73.3% cannot establish an exact count. A wider report search may locate a country-level table, so do not preassign the gold label."
+  }
+}
