@@ -89,6 +89,27 @@ remains a real prediction. This distinction is required when reporting coverage
 and failure rates.
 
 
+## Build a pre-annotation dataset
+
+Candidate intake is deliberately unlabeled. Do not invent provisional gold labels
+just to make the annotation exporter run. Build a validated pre-annotation dataset
+directly from captured candidates:
+
+```bash
+python evaluation/build_annotation_dataset.py --output evaluation/datasets/candidate_pilot_v0.1.json
+python evaluation/validate_dataset.py evaluation/datasets/candidate_pilot_v0.1.json
+python evaluation/export_annotation_packet.py evaluation/datasets/candidate_pilot_v0.1.json --annotator-id reviewer_1 --output evaluation/annotations/reviewer_1_packet.json
+python evaluation/export_annotation_packet.py evaluation/datasets/candidate_pilot_v0.1.json --annotator-id reviewer_2 --output evaluation/annotations/reviewer_2_packet.json
+```
+
+The builder requires every source to have a real capture timestamp, SHA-256 and
+snapshot path. It refuses candidates with seed labels or author annotations.
+The pre-annotation validator checks case identity, claim text, evidence passages
+and provenance without requiring gold labels. The exporter hashes that exact
+unlabeled dataset and emits separate blinded packets. Two reviewers annotate
+independently; the finalizer creates the gold labels from their agreement and
+adjudication. No author-assigned label is needed as a starting point.
+
 ## Independent human annotation workflow
 
 Export a blinded packet for each reviewer. The exporter removes gold labels,
