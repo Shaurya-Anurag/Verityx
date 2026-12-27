@@ -58,3 +58,24 @@ The scorer joins on stable case IDs, rejects missing/extra/duplicate predictions
 and refuses final scoring unless the dataset is marked frozen and every case has
 at least two independent annotators. This prevents predictions from overwriting
 or silently redefining gold labels.
+
+
+## Source-grounded temporal pilot
+
+The temporal pilot is a deliberately narrow deterministic adjudicator for
+explicit release-date claims. It compares a parsed claim date only with facts
+that match the same subject, release event family, and release-date predicate.
+It abstains on ambiguous dates, unmatched subjects/events, missing facts, and
+conflicting matching dates. It currently parses ISO dates and English
+month-name dates; it is not a general temporal reasoner.
+
+Run it against a fact-extraction JSONL run:
+
+```bash
+python evaluation/evaluate_temporal.py evaluation/datasets/temporal_pilot_v0.1.json evaluation/runs/fact-extraction-run.jsonl
+```
+
+The output is a per-case diagnostic. Do not interpret a temporal `supported`
+result as the product's `current` label: truth of a dated proposition and
+freshness of a changing state are separate dimensions. Likewise, the one-case
+pilot is a pipeline smoke test, not a benchmark or an accuracy estimate.
