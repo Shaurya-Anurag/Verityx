@@ -38,5 +38,16 @@
     "origin": "official_source_candidate_collection",
     "collected_on": "2026-12-28",
     "notes": "Unlabeled candidate only. Both pages are maintained by the Kubernetes project, so this is not independent corroboration. Verify exact passages and record capture timestamp during formal snapshotting."
+  },
+  "claim_family": "software_lifecycle",
+  "difficulty_tags": [
+    "end-of-life-date",
+    "same-publisher"
+  ],
+  "source_review": {
+    "status": "verified",
+    "reviewed_on": "2026-12-28",
+    "method": "manual_primary_source_reopen",
+    "notes": "Kubernetes 1.34 release page confirms end of life on 27 October 2026. The releases overview is also maintained by the Kubernetes project; not independent corroboration."
   }
 }
