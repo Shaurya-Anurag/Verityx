@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 from pathlib import Path
 from typing import Any
@@ -44,7 +45,7 @@ def verify_manifest(dataset: Any, manifest: Any) -> bool:
     if not isinstance(expected, str) or len(expected) != 64:
         return False
     actual = dataset_sha256(dataset)
-    return hashlib.compare_digest(actual, expected)
+    return hmac.compare_digest(actual, expected)
 
 
 def main() -> None:
