@@ -66,14 +66,14 @@ class TemporalEvaluationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "predictions.jsonl"
             row = json.dumps(self.prediction())
-            path.write_text(row + "\\n" + row, encoding="utf-8")
+            path.write_text(row + "\n" + row, encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "duplicate prediction id"):
                 load_predictions(path)
 
     def test_prediction_loader_rejects_empty_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "empty.jsonl"
-            path.write_text("\\n", encoding="utf-8")
+            path.write_text("\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "no records"):
                 load_predictions(path)
 
