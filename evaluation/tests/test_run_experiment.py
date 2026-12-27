@@ -4,7 +4,7 @@ import unittest
 import tempfile
 from pathlib import Path
 
-from evaluation.run_experiment import assess_case, build_evidence, build_messages, run
+from evaluation.run_experiment import assess_case, build_evidence, build_messages, build_run_metadata, run
 
 
 class ExperimentRunnerTests(unittest.TestCase):
@@ -48,6 +48,19 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.assertIsNone(result["error"])
         self.assertEqual(result["latency_seconds"], 0.0)
 
+
+    def test_run_metadata_binds_dataset_hash_and_configuration(self):
+        from evaluation.dataset_manifest import dataset_sha256
+        dataset = {"dataset_id": "test", "version": "1", "status": "pilot_not_benchmark", "cases": [self.case]}
+        metadata = build_run_metadata(
+            dataset, "retrieval_only", dataset_path=Path("fixture.json"),
+            model="", base_url="", max_tokens=700, timeout_seconds=240, concurrency=1,
+        )
+        self.assertEqual(metadata["dataset"]["sha256"], dataset_sha256(dataset))
+        self.assertEqual(metadata["dataset"]["case_count"], 1)
+        self.assertEqual(metadata["experiment"]["condition"], "retrieval_only")
+        self.assertEqual(metadata["schema_version"], "verityx_experiment_run_v1")
+        self.assertTrue(metadata["run_id"])
 
 if __name__ == "__main__":
     unittest.main()
