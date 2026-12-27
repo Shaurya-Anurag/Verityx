@@ -38,3 +38,23 @@ Do not report only accuracy: class imbalance can conceal poor contradiction
 detection. Compare runs on the same frozen cases and disclose dataset size,
 labeling protocol, disagreements, and exclusions. This harness does not itself
 create a benchmark dataset or establish statistical significance.
+
+## Separate gold labels from model outputs
+
+For final scoring, keep the frozen gold dataset and model predictions in separate
+files. A prediction file contains only `id` and `predicted_status`:
+
+```json
+{"id":"case-001","predicted_status":"contradicted"}
+```
+
+Score a run with:
+
+```bash
+python evaluation/score_run.py evaluation/datasets/benchmark_v1.json evaluation/runs/model_a.jsonl
+```
+
+The scorer joins on stable case IDs, rejects missing/extra/duplicate predictions,
+and refuses final scoring unless the dataset is marked frozen and every case has
+at least two independent annotators. This prevents predictions from overwriting
+or silently redefining gold labels.
