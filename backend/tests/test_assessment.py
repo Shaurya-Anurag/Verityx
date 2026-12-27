@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 import httpx
 
-from app.main import assess, _compact_evidence_for_assessment
+from app.main import assess
+from app.evidence import compact_evidence_for_assessment
 
 
 VALID = {
@@ -65,7 +66,7 @@ class EvidenceCompactionTests(unittest.TestCase):
                 ),
             }
         ]
-        compact = _compact_evidence_for_assessment(
+        compact = compact_evidence_for_assessment(
             "Python 3.14.0 was released on October 7, 2024.", evidence
         )
         self.assertEqual(len(compact), 1)
@@ -81,7 +82,7 @@ class EvidenceCompactionTests(unittest.TestCase):
             "source": "example.com",
             "content": "A document about an unrelated subject.",
         }]
-        compact = _compact_evidence_for_assessment("Quantum computing claim", evidence)
+        compact = compact_evidence_for_assessment("Quantum computing claim", evidence)
         self.assertEqual(compact[0]["title"], "Unrelated source")
         self.assertEqual(compact[0]["url"], "https://example.com")
         self.assertEqual(compact[0]["relevant_passages"], [])
