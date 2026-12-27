@@ -1,11 +1,11 @@
 {
   "schema_version": "verityx_unlabeled_case_candidate_v1",
   "id": "candidate-global-renewables-share-2025-rounding-discrepancy-001",
-  "claim_family": "conflicting_quantitative_sources",
+  "claim_family": "cross_source_quantitative_comparison",
   "difficulty_tags": [
-    "apparent-source-conflict",
     "rounding",
-    "measurement-definition"
+    "measurement-definition",
+    "apparent-conflict"
   ],
   "claim": "Renewables accounted for exactly 34.0% of global electricity generation in 2025.",
   "split": "development",
@@ -44,5 +44,11 @@
     "origin": "cross_publisher_quantitative_candidate_collection",
     "collected_on": "2026-12-28",
     "notes": "Unlabeled apparent-discrepancy case. 34% may be a rounded presentation of 33.8%, not a substantive contradiction. Annotators must inspect precision, definitions, and source methods rather than assume disagreement."
+  },
+  "source_review": {
+    "status": "verified",
+    "reviewed_on": "2026-12-28",
+    "method": "manual_primary_source_reopen",
+    "notes": "EIA reports a rounded 34%; Ember reports 33.8% and 10,730 TWh. This is compatible with rounding and should not be represented as a substantive contradiction without harmonizing definitions and data."
   }
 }
