@@ -23,6 +23,18 @@ class AnnotationPacketTests(unittest.TestCase):
         self.assertEqual(packet["annotator_id"], "reviewer-02")
         self.assertEqual(len(packet["cases"]), 1)
 
+    def test_packet_exports_pre_annotation_dataset_without_gold(self):
+        import copy
+        dataset = copy.deepcopy(self.dataset)
+        for case in dataset["cases"]:
+            case.pop("gold_status", None)
+            case.pop("annotation", None)
+        packet = build_annotation_packet(dataset, "reviewer-03")
+        self.assertEqual(packet["dataset"]["case_count"], 1)
+        serialized = json.dumps(packet["cases"])
+        self.assertNotIn("gold_status", serialized)
+        self.assertNotIn("annotation", serialized)
+
     def test_packet_preserves_claim_and_source_passages(self):
         packet = build_annotation_packet(self.dataset, "reviewer-02")
         case = packet["cases"][0]
