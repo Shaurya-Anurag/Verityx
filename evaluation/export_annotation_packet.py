@@ -19,7 +19,7 @@ from evaluation.validate_dataset import validate_dataset
 def build_annotation_packet(dataset: dict[str, Any], annotator_id: str) -> dict[str, Any]:
     if not isinstance(annotator_id, str) or not annotator_id.strip():
         raise ValueError("annotator_id must be a non-empty string")
-    errors = validate_dataset(dataset)
+    errors = validate_dataset(dataset, require_annotations=False)
     if errors:
         raise ValueError("Invalid source dataset: " + "; ".join(errors))
 
