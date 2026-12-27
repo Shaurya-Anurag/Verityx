@@ -1,8 +1,9 @@
+import asyncio
 import json
 import unittest
 from pathlib import Path
 
-from evaluation.run_experiment import build_evidence, build_messages
+from evaluation.run_experiment import assess_case, build_evidence, build_messages
 
 
 class ExperimentRunnerTests(unittest.TestCase):
@@ -29,10 +30,14 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.assertIn("Oct. 7, 2025", joined)
         self.assertIn("3.14.0 final", joined)
 
-    def test_retrieval_only_does_not_need_model_or_network(self):
-        # The retrieval-only branch is intentionally a fixed abstention baseline.
-        self.assertEqual(self.case["gold_status"], "contradicted")
-        self.assertEqual(build_evidence(self.case, "full_context")[0]["content"].count("2025"), 1)
+    def test_retrieval_only_is_a_completed_semantic_abstention(self):
+        result = asyncio.run(
+            assess_case(None, self.case, "retrieval_only", "", "", "", 700)
+        )
+        self.assertEqual(result["execution_status"], "completed")
+        self.assertEqual(result["predicted_status"], "insufficient_evidence")
+        self.assertIsNone(result["error"])
+        self.assertEqual(result["latency_seconds"], 0.0)
 
 
 if __name__ == "__main__":
