@@ -61,7 +61,7 @@ class CompareRunsTests(unittest.TestCase):
             second = json.loads(json.dumps(first))
             second["id"] = "another"
             second["run_metadata"]["run_id"] = "different"
-            path.write_text(json.dumps(first) + "\\n" + json.dumps(second), encoding="utf-8")
+            path.write_text(json.dumps(first) + "\n" + json.dumps(second), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "inconsistent run metadata"):
                 load_run(path)
 
