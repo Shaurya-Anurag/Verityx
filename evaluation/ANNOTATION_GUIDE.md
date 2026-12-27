@@ -100,7 +100,7 @@ reviewer. Packets exclude gold_status, gold_facts, author annotation rationale,
 source relation labels and provenance notes. Reviewers must receive separate
 copies and must not discuss cases before submission.
 
-Each reviewer submits JSONL with `id`, `label`, and `rationale`. Run
+Each reviewer submits JSONL with `id`, `label`, `rationale`, and the exact `dataset_sha256` copied from the packet. Run
 `evaluation/evaluate_annotations.py` before adjudication. Preserve the resulting
 agreement report and original annotation files. The disagreement queue is a
 separate artifact; adjudicators fill its adjudication fields without editing
