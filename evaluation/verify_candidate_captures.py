@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import difflib
+from collections import Counter
 import html
 import json
 import re
@@ -59,9 +60,7 @@ def closest_text_matches(passage: str, extracted: str, limit: int = 3) -> list[d
 
     # Anchor on the rarest exact target tokens. This avoids a quadratic scan of
     # very large PDFs while still finding likely locations when one word differs.
-    frequencies: dict[str, int] = {}
-    for token in target_tokens:
-        frequencies[token] = sum(1 for item in source_tokens if item == token)
+    frequencies = Counter(source_tokens)
     anchor_indices = sorted(range(len(target_tokens)), key=lambda i: frequencies[target_tokens[i]])[:3]
     starts: set[int] = set()
     for index in anchor_indices:
