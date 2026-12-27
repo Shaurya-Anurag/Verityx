@@ -44,4 +44,25 @@ class FactScoringTests(unittest.TestCase):
         d={"cases":[{"id":"a","annotation":{"gold_facts":[]}}]}
         with self.assertRaisesRegex(ValueError,"prediction ID mismatch"): evaluate_fact_run(d,{"b":{}})
 
+    def test_macro_metrics_average_cases_without_pooling_fact_counts(self):
+        d={"dataset_id":"pilot","cases":[
+            {"id":"a","annotation":{"gold_facts":[self.fact()]}},
+            {"id":"b","annotation":{"gold_facts":[self.fact(),self.fact(value="Oct. 8, 2025")]}}]}
+        p={
+            "a":{"execution_status":"completed","validation_status":"passed","extracted_facts":[self.fact()]},
+            "b":{"execution_status":"completed","validation_status":"passed","extracted_facts":[self.fact()]},
+        }
+        result=evaluate_fact_run(d,p)
+        self.assertAlmostEqual(result["macro"]["precision"], 1.0)
+        self.assertAlmostEqual(result["macro"]["recall"], 0.75)
+        self.assertAlmostEqual(result["macro"]["f1"], 0.8333333333)
+        self.assertEqual(result["macro"]["scored_cases"], 2)
+
+    def test_macro_is_null_when_every_case_is_unscored(self):
+        d={"cases":[{"id":"a","annotation":{"gold_facts":[self.fact()]}}]}
+        p={"a":{"execution_status":"provider_error","validation_status":"not_run"}}
+        result=evaluate_fact_run(d,p)
+        self.assertIsNone(result["macro"]["f1"])
+        self.assertEqual(result["macro"]["scored_cases"], 0)
+
 if __name__=="__main__": unittest.main()
