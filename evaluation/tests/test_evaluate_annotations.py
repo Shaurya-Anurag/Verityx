@@ -1,0 +1,94 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from evaluation.evaluate_annotations import (
+    agreement_report, build_adjudication_queue, load_annotations,
+)
+
+
+def annotations(labels, rationale_prefix="reason"):
+    return {
+        f"case-{i}": {"label": label, "rationale": f"{rationale_prefix} {i}"}
+        for i, label in enumerate(labels)
+    }
+
+
+class AnnotationAgreementTests(unittest.TestCase):
+    def test_perfect_agreement(self):
+        rows = annotations(["current", "contradicted"])
+        report = agreement_report(rows, rows)
+        self.assertEqual(report["observed_agreement"], 1.0)
+        self.assertEqual(report["cohen_kappa"], 1.0)
+        self.assertEqual(report["disagreement_count"], 0)
+
+    def test_known_kappa_value(self):
+        # 2/4 observed agreement; expected agreement is 1/2; kappa = 0.
+        first = annotations(["current", "current", "contradicted", "contradicted"])
+        second = annotations(["current", "contradicted", "current", "contradicted"])
+        report = agreement_report(first, second)
+        self.assertEqual(report["observed_agreement"], 0.5)
+        self.assertEqual(report["expected_agreement_by_chance"], 0.5)
+        self.assertEqual(report["cohen_kappa"], 0.0)
+
+    def test_kappa_undefined_when_expected_agreement_is_one(self):
+        first = annotations(["current", "current"])
+        second = annotations(["current", "current"])
+        report = agreement_report(first, second)
+        self.assertIsNone(report["cohen_kappa"])
+        self.assertEqual(report["kappa_status"], "undefined_perfect_marginal_agreement")
+
+    def test_confusion_matrix_and_disagreements(self):
+        first = annotations(["current", "contradicted"])
+        second = annotations(["current", "potentially_stale"])
+        report = agreement_report(first, second)
+        self.assertEqual(report["confusion_matrix_rows_a_columns_b"]["contradicted"]["potentially_stale"], 1)
+        self.assertEqual(report["disagreement_count"], 1)
+        self.assertEqual(report["disagreements"][0]["id"], "case-1")
+
+    def test_id_mismatch_rejected(self):
+        with self.assertRaisesRegex(ValueError, "ID mismatch"):
+            agreement_report(annotations(["current"]), {"other": {"label": "current", "rationale": "x"}})
+
+    def test_annotation_loader_rejects_duplicates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "annotations.jsonl"
+            row = {"id": "x", "label": "current", "rationale": "supported"}
+            path.write_text(json.dumps(row) + "\n" + json.dumps(row) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                load_annotations(path)
+
+    def test_annotation_loader_rejects_invalid_label(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "annotations.jsonl"
+            path.write_text(json.dumps({"id": "x", "label": "maybe", "rationale": "x"}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid label"):
+                load_annotations(path)
+
+    def test_adjudication_queue_contains_only_disagreements_and_full_evidence(self):
+        dataset = {
+            "dataset_id": "d", "version": "1",
+            "cases": [
+                {"id": "case-0", "claim": "Claim zero", "evidence_snapshot": [{"source_id": "S1"}]},
+                {"id": "case-1", "claim": "Claim one", "evidence_snapshot": [{"source_id": "S2"}]},
+            ],
+        }
+        first = {
+            "case-0": {"label": "current", "rationale": "A"},
+            "case-1": {"label": "contradicted", "rationale": "B"},
+        }
+        second = {
+            "case-0": {"label": "current", "rationale": "C"},
+            "case-1": {"label": "insufficient_evidence", "rationale": "D"},
+        }
+        report = agreement_report(first, second)
+        queue = build_adjudication_queue(dataset, report, first, second)
+        self.assertEqual(queue["disagreement_count"], 1)
+        self.assertEqual(queue["cases"][0]["id"], "case-1")
+        self.assertEqual(queue["cases"][0]["evidence_snapshot"], [{"source_id": "S2"}])
+        self.assertIsNone(queue["cases"][0]["adjudicated_label"])
+
+
+if __name__ == "__main__":
+    unittest.main()
