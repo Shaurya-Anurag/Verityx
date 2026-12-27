@@ -104,7 +104,7 @@ python evaluation/export_annotation_packet.py evaluation/datasets/temporal_pilot
 Each reviewer independently returns JSONL records with this shape:
 
 ```json
-{"id":"case-001","label":"contradicted","rationale":"Source S1 directly establishes ..."}
+{"id":"case-001","label":"contradicted","rationale":"Source S1 directly establishes ...","dataset_sha256":"<64-character SHA-256 from the packet>"}
 ```
 
 Do not share reviewer packets or rationales before both annotation files are
@@ -114,7 +114,8 @@ complete. Calculate pre-adjudication agreement and create a disagreement queue:
 python evaluation/evaluate_annotations.py evaluation/annotations/reviewer_1.jsonl evaluation/annotations/reviewer_2.jsonl --annotator-a reviewer_1 --annotator-b reviewer_2 --report evaluation/annotations/agreement.json --dataset evaluation/datasets/benchmark_v1.json --disagreements-out evaluation/annotations/adjudication_queue.json
 ```
 
-The report includes raw agreement, expected chance agreement, Cohen's kappa,
+Every annotation row must carry the packet's exact dataset_sha256. The tool rejects
+files bound to different snapshots. The report includes raw agreement, expected chance agreement, Cohen's kappa,
 label distributions, a confusion matrix and case-level disagreements. The
 queue includes only disagreements, with the original evidence snapshot and both
 independent rationales; adjudication fields are intentionally blank.
