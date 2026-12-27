@@ -16,12 +16,16 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from dotenv import load_dotenv
 
 # Direct script execution puts evaluation/ on sys.path, not the repository root.
 # Add the root so backend.app and evaluation package imports work in CLI and CI.
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
+
+# Match the API's configuration source when the runner is launched from repo root.
+load_dotenv(REPOSITORY_ROOT / "backend" / ".env")
 
 from backend.app.assessment_contract import validate_assessment_payload
 from backend.app.evidence import compact_evidence_for_assessment
