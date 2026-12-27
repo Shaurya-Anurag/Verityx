@@ -56,6 +56,8 @@ def build_case_draft(analysis: dict[str, Any], *, case_id: str, split: str = "de
         })
 
     audit = analysis.get("audit") if isinstance(analysis.get("audit"), dict) else {}
+    retrieval = audit.get("retrieval")
+    retrieval = retrieval if isinstance(retrieval, dict) else {}
     evidence_hash = hashlib.sha256(json.dumps(evidence, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     recorded_hash = audit.get("evidence_sha256")
     if recorded_hash and recorded_hash != evidence_hash:
@@ -66,10 +68,10 @@ def build_case_draft(analysis: dict[str, Any], *, case_id: str, split: str = "de
         "claim": claim.strip(),
         "evidence_snapshot": sources,
         "retrieval": {
-            "provider": (audit.get("retrieval") or {}).get("provider", "unknown"),
-            "query": (audit.get("retrieval") or {}).get("query", claim),
-            "max_results": (audit.get("retrieval") or {}).get("max_results"),
-            "retrieved_at": (audit.get("retrieval") or {}).get("retrieved_at", analysis.get("created_at")),
+            "provider": retrieval.get("provider", "unknown"),
+            "query": retrieval.get("query", claim),
+            "max_results": retrieval.get("max_results"),
+            "retrieved_at": retrieval.get("retrieved_at", analysis.get("created_at")),
             "snapshot_sha256": evidence_hash,
         },
         "provenance": {
