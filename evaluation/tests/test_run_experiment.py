@@ -1,9 +1,10 @@
 import asyncio
 import json
 import unittest
+import tempfile
 from pathlib import Path
 
-from evaluation.run_experiment import assess_case, build_evidence, build_messages
+from evaluation.run_experiment import assess_case, build_evidence, build_messages, run
 
 
 class ExperimentRunnerTests(unittest.TestCase):
@@ -29,6 +30,14 @@ class ExperimentRunnerTests(unittest.TestCase):
         joined = json.dumps(evidence)
         self.assertIn("Oct. 7, 2025", joined)
         self.assertIn("3.14.0 final", joined)
+
+    def test_experiment_runner_refuses_to_overwrite_existing_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "existing.jsonl"
+            output.write_text("preserve this run\\n", encoding="utf-8")
+            with self.assertRaisesRegex(FileExistsError, "Refusing to overwrite"):
+                asyncio.run(run({"cases": [self.case]}, "retrieval_only", output, 1))
+            self.assertEqual(output.read_text(encoding="utf-8"), "preserve this run\\n")
 
     def test_retrieval_only_is_a_completed_semantic_abstention(self):
         result = asyncio.run(
