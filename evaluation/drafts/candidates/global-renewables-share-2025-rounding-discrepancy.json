@@ -1,0 +1,48 @@
+{
+  "schema_version": "verityx_unlabeled_case_candidate_v1",
+  "id": "candidate-global-renewables-share-2025-rounding-discrepancy-001",
+  "claim_family": "conflicting_quantitative_sources",
+  "difficulty_tags": [
+    "apparent-source-conflict",
+    "rounding",
+    "measurement-definition"
+  ],
+  "claim": "Renewables accounted for exactly 34.0% of global electricity generation in 2025.",
+  "split": "development",
+  "gold_status": null,
+  "annotation": null,
+  "evidence_snapshot": [
+    {
+      "source_id": "S1",
+      "title": "Global electricity generation more than doubled from 2000 to 2025",
+      "url": "https://www.eia.gov/TODAYinENERGY/detail.php?id=68525",
+      "domain": "www.eia.gov",
+      "captured_at": null,
+      "passages": [
+        "Renewables made up 19% of the world’s generation mix in 2000 and increased to 34% in 2025, surpassing coal as the largest source of the world’s electricity generation in 2025."
+      ]
+    },
+    {
+      "source_id": "S2",
+      "title": "Global Electricity Review 2026",
+      "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/",
+      "domain": "ember-energy.org",
+      "captured_at": null,
+      "passages": [
+        "33.8%",
+        "Share of renewables in global power generation in 2025 – above a third for the first time, overtaking coal"
+      ]
+    }
+  ],
+  "retrieval": {
+    "provider": "manual_official_and_research_source_review",
+    "query": "2025 global renewables share EIA 34% Ember 33.8%",
+    "retrieved_at": null,
+    "snapshot_completeness": "selected exact passages from EIA and Ember; underlying definitions and datasets not yet harmonized"
+  },
+  "provenance": {
+    "origin": "cross_publisher_quantitative_candidate_collection",
+    "collected_on": "2026-12-28",
+    "notes": "Unlabeled apparent-discrepancy case. 34% may be a rounded presentation of 33.8%, not a substantive contradiction. Annotators must inspect precision, definitions, and source methods rather than assume disagreement."
+  }
+}
