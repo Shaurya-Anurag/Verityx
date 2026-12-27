@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import difflib
 import html
 import json
 import re
@@ -38,8 +39,41 @@ class VisibleTextParser(HTMLParser):
 
 
 def normalize_text(value: str) -> str:
+    """Normalize layout/Unicode noise without changing lexical evidence."""
     value = unicodedata.normalize("NFKC", html.unescape(value))
+    value = value.replace("\u00ad", "")
+    value = re.sub(r"(?<=\w)-[ \t]*\r?\n[ \t]*(?=\w)", "", value)
+    value = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", value)
     return re.sub(r"\s+", " ", value).strip()
+
+
+def closest_text_matches(passage: str, extracted: str, limit: int = 3) -> list[dict[str, Any]]:
+    """Return diagnostic excerpts only; approximate matches never count as verified."""
+    target_tokens = normalize_text(passage).split()
+    source_tokens = normalize_text(extracted).split()
+    if not target_tokens or not source_tokens:
+        return []
+    width = len(target_tokens)
+    low = max(1, width - max(3, width // 5))
+    high = min(len(source_tokens), width + max(3, width // 5))
+    candidates: list[tuple[float, int, int]] = []
+    for size in range(low, high + 1):
+        for start in range(0, len(source_tokens) - size + 1):
+            score = difflib.SequenceMatcher(None, target_tokens, source_tokens[start:start + size], autojunk=False).ratio()
+            if score >= 0.45:
+                candidates.append((score, start, start + size))
+    candidates.sort(reverse=True)
+    results: list[dict[str, Any]] = []
+    seen: list[tuple[int, int]] = []
+    for score, start, end in candidates:
+        if any(not (end <= a or start >= b) for a, b in seen):
+            continue
+        seen.append((start, end))
+        excerpt = " ".join(source_tokens[max(0, start - 8):min(len(source_tokens), end + 8)])
+        results.append({"similarity": round(score, 3), "excerpt": excerpt[:400]})
+        if len(results) >= limit:
+            break
+    return results
 
 
 def extract_text(body: bytes, content_type: str | None) -> tuple[str | None, str | None]:
@@ -109,22 +143,27 @@ def verify_source(source: dict[str, Any], candidate_id: str, snapshot_root: Path
 
     extracted, extraction_error = extract_text(body, sidecar.get("content_type"))
     passage_results = []
-    if extraction_error:
-        warnings.append(extraction_error)
-    elif extracted is not None:
+    passage_check_status = "verified"
+    if extraction_error or extracted is None:
+        passage_check_status = "unavailable"
+        warnings.append(extraction_error or "captured bytes could not be text-extracted")
+        errors.append("quoted passages were not verified; source cannot be marked valid")
+    else:
         for index, passage in enumerate(source.get("passages", [])):
             matched = normalize_text(passage) in extracted
-            passage_results.append({"index": index, "matched": matched})
+            result = {"index": index, "matched": matched}
             if not matched:
+                passage_check_status = "failed"
+                result["closest_matches"] = closest_text_matches(passage, extracted)
                 errors.append(f"passage[{index}] not found in captured source text")
-    else:
-        warnings.append("captured bytes could not be text-extracted; quoted passages not checked")
+            passage_results.append(result)
 
     return {
         "source_id": source_id,
         "valid": not errors,
         "errors": errors,
         "warnings": warnings,
+        "passage_check_status": passage_check_status,
         "sha256": digest,
         "byte_count": len(body),
         "passages": passage_results,
