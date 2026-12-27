@@ -54,7 +54,7 @@ def build_annotation_packet(dataset: dict[str, Any], annotator_id: str) -> dict[
             "Annotate only the supplied claim and frozen evidence snapshot.",
             "Do not browse for additional evidence.",
             "Do not consult other annotators or model predictions.",
-            "Return one JSONL record per case with id, label, and rationale.",
+            "Return one JSONL record per case with id, label, rationale, and dataset_sha256 copied exactly from this packet.",
             "Allowed labels: current, potentially_stale, contradicted, insufficient_evidence.",
         ],
         "cases": cases,
