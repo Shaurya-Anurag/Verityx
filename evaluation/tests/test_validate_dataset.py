@@ -28,6 +28,26 @@ class DatasetValidationTests(unittest.TestCase):
     def test_unreviewed_pilot_cannot_be_declared_final(self):
         self.assertTrue(any("status='frozen'" in e for e in validate_dataset(self.fixture, require_reviewed=True)))
 
+    def test_gold_fact_quote_must_be_verbatim_in_declared_source(self):
+        data = copy.deepcopy(self.fixture)
+        data["cases"][0]["annotation"]["gold_facts"][0]["quote"] = "Python was released yesterday."
+        self.assertTrue(any("not a verbatim substring" in e for e in validate_dataset(data)))
+
+    def test_gold_fact_must_reference_known_source(self):
+        data = copy.deepcopy(self.fixture)
+        data["cases"][0]["annotation"]["gold_facts"][0]["source_id"] = "UNKNOWN"
+        self.assertTrue(any("unknown evidence source" in e for e in validate_dataset(data)))
+
+    def test_annotator_count_must_be_positive_integer(self):
+        data = copy.deepcopy(self.fixture)
+        data["cases"][0]["annotation"]["annotator_count"] = True
+        self.assertTrue(any("positive integer" in e for e in validate_dataset(data)))
+
+    def test_unknown_dataset_status_is_rejected(self):
+        data = copy.deepcopy(self.fixture)
+        data["status"] = "benchmark_ready"
+        self.assertTrue(any("dataset.status" in e for e in validate_dataset(data)))
+
     def test_invalid_gold_label_is_rejected(self):
         data = copy.deepcopy(self.fixture)
         data["cases"][0]["gold_status"] = "probably_true"
