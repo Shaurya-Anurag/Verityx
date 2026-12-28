@@ -52,6 +52,20 @@ class FactExtractionValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact substring"):
             validate_extracted_facts(payload, self.sources)
 
+
+    def test_rejects_quote_attributed_to_wrong_source(self):
+        sources = [
+            {"source_id": "S1", "text": "Atlas was released on 2026-01-23."},
+            {"source_id": "S2", "text": "Atlas security update was issued on 2025-04-14."},
+        ]
+        payload = {"facts": [{
+            **self.valid_payload["facts"][0],
+            "source_id": "S2",
+            "quote": "Atlas was released on 2026-01-23.",
+        }]}
+        with self.assertRaisesRegex(ValueError, "exact substring"):
+            validate_extracted_facts(payload, sources)
+
     def test_rejects_duplicate_source_ids(self):
         sources = self.sources + [dict(self.sources[0])]
         with self.assertRaisesRegex(ValueError, "duplicate source_id"):
@@ -126,11 +140,22 @@ class FactExtractionPromptTests(unittest.TestCase):
         self.assertEqual(payload["sources"][0]["text"], sources[0]["text"])
 
     def test_prompt_declares_canonical_synthetic_predicates(self):
-        self.assertEqual(FACT_EXTRACTION_PROMPT_VERSION, "source_fact_extraction_v2")
+        self.assertEqual(FACT_EXTRACTION_PROMPT_VERSION, "source_fact_extraction_v3")
         self.assertIn('must use predicate "release date"', FACT_EXTRACTION_SYSTEM)
         self.assertIn('must use predicate "issue date"', FACT_EXTRACTION_SYSTEM)
         self.assertIn('Do not copy surface verb phrases', FACT_EXTRACTION_SYSTEM)
         self.assertIn('The canonical predicate must not alter the quote or value.', FACT_EXTRACTION_SYSTEM)
+
+
+    def test_prompt_extracts_all_facts_for_claim_focal_entity_only(self):
+        self.assertIn("single focal entity", FACT_EXTRACTION_SYSTEM)
+        self.assertIn("all", FACT_EXTRACTION_SYSTEM)
+        self.assertIn("Do not extract facts about other entities", FACT_EXTRACTION_SYSTEM)
+        self.assertIn("including related event types and milestones", FACT_EXTRACTION_SYSTEM)
+
+    def test_prompt_requires_source_local_quote_attribution(self):
+        self.assertIn("Never copy a quote from one source and attribute it to another", FACT_EXTRACTION_SYSTEM)
+        self.assertIn("exact contiguous substring", FACT_EXTRACTION_SYSTEM)
 
     def test_prompt_keeps_event_type_distinct_from_predicate(self):
         self.assertIn("event_type identifies what happened", FACT_EXTRACTION_SYSTEM)
