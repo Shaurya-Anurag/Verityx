@@ -7,6 +7,7 @@ from that source before facts can be passed to downstream adjudication.
 from __future__ import annotations
 
 import json
+import re
 
 from typing import Any
 
@@ -190,6 +191,50 @@ def build_fact_extraction_sources(case: dict[str, Any]) -> list[dict[str, str]]:
     return sources
 
 
+def identify_focal_entity(claim: str, sources: list[dict[str, str]]) -> str:
+    """Conservatively identify a capitalized entity phrase shared by claim and evidence.
+
+    This deliberately supports explicit named-entity mentions (including the
+    synthetic 'Project Atlas-0001' format). It fails closed rather than guessing
+    when no unique candidate is present.
+    """
+    if not isinstance(claim, str) or not claim.strip():
+        raise ValueError("claim must be a non-empty string")
+    evidence = "\\n".join(source.get("text", "") for source in sources)
+    candidates = set(re.findall(
+        r"\\b(?:[A-Z][A-Za-z0-9._-]*)(?:\\s+[A-Z][A-Za-z0-9._-]*)*\\b",
+        claim,
+    ))
+    candidates = {
+        candidate for candidate in candidates
+        if len(candidate) > 1 and candidate in evidence
+    }
+    if not candidates:
+        raise ValueError("could not identify a focal entity shared by claim and evidence")
+    longest = max(map(len, candidates))
+    winners = sorted(candidate for candidate in candidates if len(candidate) == longest)
+    if len(winners) != 1:
+        raise ValueError(f"ambiguous focal entity candidates: {winners}")
+    return winners[0]
+
+
+def filter_sources_to_focal_entity(
+    sources: list[dict[str, str]], focal_entity: str
+) -> list[dict[str, str]]:
+    """Keep only complete newline-delimited passages mentioning the focal entity."""
+    if not isinstance(focal_entity, str) or not focal_entity.strip():
+        raise ValueError("focal_entity must be non-empty")
+    filtered = []
+    for source in sources:
+        passages = [
+            passage for passage in source["text"].split("\\n")
+            if focal_entity in passage
+        ]
+        if passages:
+            filtered.append({**source, "text": "\\n".join(passages)})
+    return filtered
+
+
 def build_fact_extraction_messages(
     claim: str,
     sources: list[dict[str, str]],
@@ -225,4 +270,6 @@ __all__ = [
     "FACT_EXTRACTION_JSON_SCHEMA",
     "build_fact_extraction_sources",
     "build_fact_extraction_messages",
+    "identify_focal_entity",
+    "filter_sources_to_focal_entity",
 ]
