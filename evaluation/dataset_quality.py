@@ -39,8 +39,13 @@ def canonical_url(value: str) -> str:
     return urlunsplit((parts.scheme.casefold(), netloc, path, urlencode(sorted(query)), ""))
 
 
-def audit_dataset(dataset: dict[str, Any], *, near_duplicate_threshold: float = 0.92) -> dict[str, Any]:
-    errors = validate_dataset(dataset)
+def audit_dataset(
+    dataset: dict[str, Any],
+    *,
+    near_duplicate_threshold: float = 0.92,
+    pre_annotation: bool = False,
+) -> dict[str, Any]:
+    errors = validate_dataset(dataset, require_annotations=not pre_annotation)
     if not 0.5 <= near_duplicate_threshold <= 1.0:
         raise ValueError("near_duplicate_threshold must be between 0.5 and 1.0")
     if errors:
@@ -52,7 +57,11 @@ def audit_dataset(dataset: dict[str, Any], *, near_duplicate_threshold: float = 
         findings.append({"severity": severity, "code": code, "message": message, "case_ids": case_ids or []})
 
     split_counts = Counter(case["split"] for case in cases)
-    label_counts = Counter(case["gold_status"] for case in cases)
+    label_counts = (
+        Counter(case["gold_status"] for case in cases)
+        if not pre_annotation
+        else Counter({"unannotated": len(cases)})
+    )
     normalized_claims: dict[str, list[dict[str, str]]] = defaultdict(list)
     canonical_sources: dict[str, list[dict[str, str]]] = defaultdict(list)
     domains: dict[str, set[str]] = defaultdict(set)
@@ -113,7 +122,11 @@ def audit_dataset(dataset: dict[str, Any], *, near_duplicate_threshold: float = 
             "case_count": len(cases),
             "source_count": source_count,
             "split_counts": {split: split_counts[split] for split in sorted(SPLITS)},
-            "label_counts": {label: label_counts[label] for label in sorted(LABELS)},
+            "label_counts": (
+                {label: label_counts[label] for label in sorted(LABELS)}
+                if not pre_annotation
+                else {"unannotated": len(cases)}
+            ),
             "unique_claim_count": len(normalized_claims),
             "unique_source_url_count": len(canonical_sources),
             "cases_missing_capture_timestamps": len(set(missing_capture)),
@@ -134,10 +147,19 @@ def main() -> None:
     parser.add_argument("dataset", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--near-duplicate-threshold", type=float, default=0.92)
+    parser.add_argument(
+        "--pre-annotation",
+        action="store_true",
+        help="audit an unlabeled dataset before independent human annotation",
+    )
     args = parser.parse_args()
     try:
         dataset = json.loads(args.dataset.read_text(encoding="utf-8"))
-        report = audit_dataset(dataset, near_duplicate_threshold=args.near_duplicate_threshold)
+        report = audit_dataset(
+            dataset,
+            near_duplicate_threshold=args.near_duplicate_threshold,
+            pre_annotation=args.pre_annotation,
+        )
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             with args.output.open("x", encoding="utf-8", newline="\n") as handle:
