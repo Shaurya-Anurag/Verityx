@@ -121,6 +121,10 @@ def main() -> None:
     parser.add_argument("dataset",type=Path); parser.add_argument("predictions",type=Path)
     args=parser.parse_args()
     dataset=json.loads(args.dataset.read_text(encoding="utf-8"))
+    from evaluation.synthetic_fact_benchmark import validate_fact_dataset
+    errors = validate_fact_dataset(dataset)
+    if errors:
+        raise SystemExit("Invalid fact dataset: " + "; ".join(errors))
     print(json.dumps(evaluate_fact_run(dataset,load_jsonl(args.predictions)),indent=2,sort_keys=True))
 
 if __name__=="__main__": main()
