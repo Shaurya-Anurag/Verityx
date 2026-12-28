@@ -155,7 +155,8 @@ class FactExtractionPromptTests(unittest.TestCase):
 
     def test_prompt_requires_source_local_quote_attribution(self):
         self.assertIn("Never copy a quote from one source and attribute it to another", FACT_EXTRACTION_SYSTEM)
-        self.assertIn("exact contiguous substring", FACT_EXTRACTION_SYSTEM)
+        normalized_prompt = " ".join(FACT_EXTRACTION_SYSTEM.split())
+        self.assertIn("exact contiguous substring", normalized_prompt)
 
     def test_prompt_keeps_event_type_distinct_from_predicate(self):
         self.assertIn("event_type identifies what happened", FACT_EXTRACTION_SYSTEM)
