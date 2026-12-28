@@ -214,8 +214,19 @@ def identify_focal_entity(claim: str, sources: list[dict[str, str]]) -> str:
                 candidates.add(candidate)
     if not candidates:
         raise ValueError("could not identify a focal entity shared by claim and evidence")
-    longest = max(map(len, candidates))
-    winners = sorted(candidate for candidate in candidates if len(candidate) == longest)
+    # Prefer the candidate with the most name-like tokens, not the
+    # greatest character length. Character length would incorrectly prefer
+    # "Project Borealis-0001" over the equally specific
+    # "Project Atlas-0001".
+    specificity = {
+        candidate: len(candidate.split())
+        for candidate in candidates
+    }
+    most_specific = max(specificity.values())
+    winners = sorted(
+        candidate for candidate, score in specificity.items()
+        if score == most_specific
+    )
     if len(winners) != 1:
         raise ValueError(f"ambiguous focal entity candidates: {winners}")
     return winners[0]
