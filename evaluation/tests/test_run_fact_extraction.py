@@ -73,7 +73,70 @@ class FactExtractionRunnerTests(unittest.TestCase):
         self.assertEqual(row["ollama"]["prompt_eval_count"], 372)
         self.assertGreaterEqual(row["latency_seconds"], 0)
 
-    def test_non_verbatim_quote_is_validation_failure_not_provider_failure(self):
+
+    def test_runner_sends_only_focal_entity_passages_to_model(self):
+        case = {
+            "id": "scope-test",
+            "claim": "What was the release date for Project Atlas-0001?",
+            "evidence_snapshot": [{
+                "source_id": "S1",
+                "title": "record",
+                "url": "https://example.test",
+                "domain": "example.test",
+                "passages": [
+                    "Project Atlas-0001 was released on 2026-01-23.",
+                    "Project Borealis-0001 was released on 2027-10-27.",
+                ],
+            }],
+        }
+        payload = {"facts": [{
+            "source_id": "S1",
+            "subject": "Project Atlas-0001",
+            "event_type": "release",
+            "predicate": "release date",
+            "value": "2026-01-23",
+            "quote": "Project Atlas-0001 was released on 2026-01-23.",
+        }]}
+        client = self.mock_client(json.dumps(payload))
+        row = extract_case(
+            client, case, endpoint="http://localhost:11434/api/chat",
+            model="qwen3:4b", timeout_seconds=300, temperature=0.1, max_tokens=700,
+        )
+        sent = json.loads(client.post.call_args.kwargs["json"]["messages"][1]["content"])
+        self.assertEqual(row["focal_entity"], "Project Atlas-0001")
+        self.assertEqual(row["source_count"], 1)
+        self.assertEqual(row["filtered_source_count"], 1)
+        self.assertNotIn("Borealis", sent["sources"][0]["text"])
+        self.assertEqual(row["validation_status"], "passed")
+
+    def test_runner_rejects_fact_subject_outside_focal_entity(self):
+        case = {
+            "id": "scope-test",
+            "claim": "What was the release date for Project Atlas-0001?",
+            "evidence_snapshot": [{
+                "source_id": "S1",
+                "title": "record",
+                "url": "https://example.test",
+                "domain": "example.test",
+                "passages": ["Project Atlas-0001 was released on 2026-01-23."],
+            }],
+        }
+        payload = {"facts": [{
+            "source_id": "S1",
+            "subject": "Project Borealis-0001",
+            "event_type": "release",
+            "predicate": "release date",
+            "value": "2026-01-23",
+            "quote": "Project Atlas-0001 was released on 2026-01-23.",
+        }]}
+        row = extract_case(
+            self.mock_client(json.dumps(payload)), case,
+            endpoint="http://localhost:11434/api/chat", model="qwen3:4b",
+            timeout_seconds=300, temperature=0.1, max_tokens=700,
+        )
+        self.assertEqual(row["validation_status"], "failed")
+        self.assertIn("does not match focal entity", row["error"])
+\n    def test_non_verbatim_quote_is_validation_failure_not_provider_failure(self):
         payload = json.loads(self.valid_content())
         payload["facts"][0]["quote"] = "The release happened in 2024."
         row = extract_case(
