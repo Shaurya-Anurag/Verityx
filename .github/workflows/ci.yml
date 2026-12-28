@@ -57,6 +57,7 @@ jobs:
       - run: python evaluation/validate_dataset.py evaluation/datasets/temporal_pilot_v0.1.json
       - run: python evaluation/dataset_quality.py evaluation/datasets/temporal_pilot_v0.1.json
       - run: python -m unittest discover -s evaluation/tests -v
+      - run: python evaluation/synthetic_fact_benchmark.py --count 20 --seed 20261228 --output "${{ runner.temp }}/verityx-synthetic-facts.json"
       - run: python evaluation/run_experiment.py --help
       - run: python evaluation/run_fact_extraction.py --help
       - run: python evaluation/evaluate_facts.py --help
