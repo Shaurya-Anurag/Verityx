@@ -162,7 +162,37 @@ class FactExtractionPromptTests(unittest.TestCase):
         self.assertIn("event_type identifies what happened", FACT_EXTRACTION_SYSTEM)
         self.assertIn("predicate identifies the attribute", FACT_EXTRACTION_SYSTEM)
 
-    def test_duplicate_source_ids_are_rejected(self):
+
+    def test_identifies_focal_entity_from_claim_and_evidence(self):
+        from evaluation.fact_extraction import identify_focal_entity
+        sources = [
+            {"source_id": "S1", "text": "The stable release of Project Atlas-0001 was published on 2026-01-23.\\nThe stable release of Project Borealis-0001 was published on 2027-10-27."}
+        ]
+        self.assertEqual(
+            identify_focal_entity("What was the stable release date for Project Atlas-0001?", sources),
+            "Project Atlas-0001",
+        )
+
+    def test_filters_distractor_entity_passages_without_changing_source_id(self):
+        from evaluation.fact_extraction import filter_sources_to_focal_entity
+        sources = [{
+            "source_id": "S1",
+            "text": "Atlas fact.\\nBorealis distractor.\\nAnother Atlas fact.",
+        }]
+        filtered = filter_sources_to_focal_entity(sources, "Atlas")
+        self.assertEqual(filtered, [{
+            "source_id": "S1",
+            "text": "Atlas fact.\\nAnother Atlas fact.",
+        }])
+
+    def test_focal_entity_detection_fails_closed_when_ambiguous(self):
+        from evaluation.fact_extraction import identify_focal_entity
+        sources = [{"source_id": "S1", "text": "Project Atlas-0001 and Project Borealis-0001."}]
+        with self.assertRaisesRegex(ValueError, "ambiguous focal entity"):
+            identify_focal_entity(
+                "Compare Project Atlas-0001 with Project Borealis-0001", sources
+            )
+\n    def test_duplicate_source_ids_are_rejected(self):
         from evaluation.fact_extraction import build_fact_extraction_sources
         case = dict(self.case)
         case["evidence_snapshot"] = [
