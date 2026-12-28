@@ -28,6 +28,14 @@ python evaluation/run_fact_extraction.py evaluation/datasets/synthetic_fact_extr
 python evaluation/run_fact_extraction.py evaluation/datasets/synthetic_fact_extraction_v1.json --allow-pilot --model qwen3:1.7b --output evaluation/runs/synthetic-qwen3-1.7b-seed20261228.jsonl
 \`\`\`
 
+Compare the two provenance-stamped runs on the same exact dataset snapshot:
+
+\`\`\`bash
+python evaluation/compare_fact_runs.py evaluation/datasets/synthetic_fact_extraction_v1.json evaluation/runs/synthetic-qwen3-1.7b-seed20261228.jsonl evaluation/runs/synthetic-qwen3-4b-seed20261228.jsonl
+\`\`\`
+
+The paired comparator verifies dataset hashes and case IDs, reports provider/validation failures separately, compares per-case F1 only where both runs completed and passed quote grounding, and calculates a deterministic paired bootstrap interval for the mean F1 difference.
+
 Score both runs:
 
 \`\`\`bash
