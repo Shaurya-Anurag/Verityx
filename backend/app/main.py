@@ -76,7 +76,7 @@ Classify each source by its relation to the claim:
 - CONTRADICTS: directly establishes an incompatible fact. A source that states a different release date contradicts the claimed date; do not call this insufficient merely because it does not support the claim.
 - CONTEXT_ONLY: discusses a related but different event or milestone (for example, an alpha release versus a final release).
 - IRRELEVANT: does not bear on the claim.
-Across sources, weigh directness, source authority, and independence. Do not count two pages from the same domain as fully independent corroboration. Ignore unrelated dates.
+Across sources, weigh directness, source authority, and independence. The independence_group field identifies sources from the same publisher/domain; multiple pages in one group are not independent corroboration. same_domain_source_count is descriptive metadata, not a credibility score. Do not count two pages from the same domain as fully independent corroboration. Ignore unrelated dates.
 Return exactly the required assessment object. Use "contradicted" when credible direct evidence establishes an incompatible fact; use "insufficient_evidence" only when the supplied evidence does not establish support or contradiction. "potentially_stale" means evidence may no longer describe the current state; it does not mean false. Do not invent facts.
 Set freshness_score to null: evidence freshness has not yet been operationally calibrated.
 Use source publication dates only as metadata; distinguish publication time, capture time,
