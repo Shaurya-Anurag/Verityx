@@ -136,7 +136,8 @@ class FactExtractionRunnerTests(unittest.TestCase):
         )
         self.assertEqual(row["validation_status"], "failed")
         self.assertIn("does not match focal entity", row["error"])
-\n    def test_non_verbatim_quote_is_validation_failure_not_provider_failure(self):
+
+    def test_non_verbatim_quote_is_validation_failure_not_provider_failure(self):
         payload = json.loads(self.valid_content())
         payload["facts"][0]["quote"] = "The release happened in 2024."
         row = extract_case(
