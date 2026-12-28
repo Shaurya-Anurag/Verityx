@@ -2,7 +2,11 @@ import unittest
 
 from pydantic import ValidationError
 
-from evaluation.fact_extraction import validate_extracted_facts
+from evaluation.fact_extraction import (
+    FACT_EXTRACTION_PROMPT_VERSION,
+    FACT_EXTRACTION_SYSTEM,
+    validate_extracted_facts,
+)
 
 
 class FactExtractionValidationTests(unittest.TestCase):
@@ -120,6 +124,17 @@ class FactExtractionPromptTests(unittest.TestCase):
         self.assertEqual(payload["claim"], self.case["claim"])
         self.assertEqual(payload["sources"][0]["source_id"], "S1")
         self.assertEqual(payload["sources"][0]["text"], sources[0]["text"])
+
+    def test_prompt_declares_canonical_synthetic_predicates(self):
+        self.assertEqual(FACT_EXTRACTION_PROMPT_VERSION, "source_fact_extraction_v2")
+        self.assertIn('must use predicate "release date"', FACT_EXTRACTION_SYSTEM)
+        self.assertIn('must use predicate "issue date"', FACT_EXTRACTION_SYSTEM)
+        self.assertIn('Do not copy surface verb phrases', FACT_EXTRACTION_SYSTEM)
+        self.assertIn('The canonical predicate must not alter the quote or value.', FACT_EXTRACTION_SYSTEM)
+
+    def test_prompt_keeps_event_type_distinct_from_predicate(self):
+        self.assertIn("event_type identifies what happened", FACT_EXTRACTION_SYSTEM)
+        self.assertIn("predicate identifies the attribute", FACT_EXTRACTION_SYSTEM)
 
     def test_duplicate_source_ids_are_rejected(self):
         from evaluation.fact_extraction import build_fact_extraction_sources
