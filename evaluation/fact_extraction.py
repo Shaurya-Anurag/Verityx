@@ -257,25 +257,22 @@ def canonicalize_controlled_fact_labels(facts: list[dict[str, Any]]) -> list[dic
     by the synthetic diagnostic. It is not a general-purpose ontology mapper.
     """
     normalized = []
-    release_types = {
-        "stable", "alpha", "beta", "maintenance", "release-candidate",
-    }
     for fact in facts:
         item = dict(fact)
         quote = item.get("quote", "")
         event_match = re.search(
-            r"\\b(stable|alpha|beta|maintenance|release-candidate)\\s+release\\b",
+            r"\b(stable|alpha|beta|maintenance|release-candidate)\\s+release\\b",
             quote,
             flags=re.IGNORECASE,
         )
         if event_match:
             event_label = event_match.group(1).lower()
             item["event_type"] = f"{event_label} release"
-            if re.search(r"\\b(?:published|released)\\s+on\\b", quote, re.IGNORECASE):
+            if re.search(r"\b(?:published|released)\\s+on\\b", quote, re.IGNORECASE):
                 item["predicate"] = "release date"
-        elif re.search(r"\\bsecurity update\\b", quote, re.IGNORECASE):
+        elif re.search(r"\bsecurity update\\b", quote, re.IGNORECASE):
             item["event_type"] = "security update"
-            if re.search(r"\\bissued\\s+on\\b", quote, re.IGNORECASE):
+            if re.search(r"\bissued\\s+on\\b", quote, re.IGNORECASE):
                 item["predicate"] = "issue date"
         normalized.append(item)
     return normalized
