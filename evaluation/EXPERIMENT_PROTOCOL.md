@@ -181,3 +181,30 @@ to finalize if annotator IDs are identical, hashes differ, IDs are incomplete,
 or any disagreement remains unresolved. It preserves original labels and
 rationales alongside the adjudicated result. Use `--freeze` only after the
 complete dataset passes strict validation; never overwrite the source dataset.
+
+## 11. Claim-entity-conditioned fact extraction
+
+The synthetic fact-extraction task is entity-conditioned, not limited to the
+single event named in the question. The claim identifies a focal subject (for
+example, a project). The expected output contains every explicitly stated fact
+about that subject in the complete supplied evidence snapshot, including other
+event types and milestones. Facts about other subjects in the same passages are
+distractors and must not be emitted.
+
+Each extracted fact must retain the source ID whose supplied passage contains
+the exact quote. A quote copied from one source must never be attributed to
+another source. The deterministic validator checks exact source-local substring
+grounding; it does not by itself establish claim relevance or semantic
+correctness.
+
+For the controlled synthetic generator, the programmatic oracle emits two
+facts about the focal subject: the target event and one related event. It also
+places facts about a decoy subject in the evidence. Report this generator design
+explicitly. The generator and oracle share templates, so these results measure
+controlled extraction behavior and do not establish real-world factuality.
+
+Canonical predicates are distinct from event types. Release milestone dates
+use `release date`; security-update issuance dates use `issue date`. Preserve
+the specific event type (stable, alpha, beta, maintenance, security update,
+etc.) separately. Exact-match scoring currently includes source ID, subject,
+event type, predicate and value; quote provenance is validated separately.
