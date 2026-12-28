@@ -2,7 +2,7 @@
 
 **Trust is not default.** Question. Verify. Understand.
 
-Verityx is an independent freshness-verification product. It will identify time-sensitive claims, retrieve current evidence, compare claims with evidence, and explain whether they are current, potentially stale, contradicted, or unresolved.
+Verityx is an evidence reliability and evaluation engine. It retrieves evidence for claims, evaluates support and contradiction, tracks temporal context, preserves provenance, and exposes uncertainty when the available evidence cannot justify a conclusion.
 
 ## Current status
 
@@ -45,7 +45,7 @@ API docs: `http://127.0.0.1:8030/docs`.
 
 ## Evaluation
 
-A provider-independent classification metrics harness is available in `evaluation/`. See [`evaluation/README.md`](evaluation/README.md) for the JSONL prediction format and metrics. No benchmark accuracy is claimed until a labelled, frozen dataset has been created and evaluated.
+A provider-independent evaluation harness is available in `evaluation/`. It includes claim-status scoring, source-grounded fact extraction, temporal adjudication, provenance-stamped experiment runs, and a deterministic synthetic fact-extraction generator. See [`evaluation/README.md`](evaluation/README.md) and [`evaluation/SYNTHETIC_BENCHMARK.md`](evaluation/SYNTHETIC_BENCHMARK.md). Synthetic results are controlled engineering evidence, not proof of real-world factual accuracy.
 
 ## Validation
 
