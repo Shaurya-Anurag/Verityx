@@ -192,5 +192,13 @@ class FactExtractionRunnerTests(unittest.TestCase):
             self.assertEqual(output.read_text(encoding="utf-8"), "keep me")
 
 
+    def test_runner_canonicalizes_quote_grounded_event_subject(self):
+        case = {"id":"subject-normalization-test","claim":"What was the maintenance release date for Project Atlas-0014?","evidence_snapshot":[{"source_id":"S1","title":"record","url":"https://example.test","domain":"example.test","passages":["The maintenance release of Project Atlas-0014 was published on 2025-11-28."]}]}
+        payload = {"facts":[{"source_id":"S1","subject":"maintenance release of Project Atlas-0014","event_type":"maintenance","predicate":"release date","value":"2025-11-28","quote":"The maintenance release of Project Atlas-0014 was published on 2025-11-28."}]}
+        row = extract_case(self.mock_client(json.dumps(payload)),case,endpoint="http://localhost:11434/api/chat",model="qwen3:1.7b",timeout_seconds=300,temperature=0.1,max_tokens=700)
+        self.assertEqual(row["validation_status"],"passed")
+        self.assertEqual(row["extracted_facts"][0]["subject"],"Project Atlas-0014")
+
+
 if __name__ == "__main__":
     unittest.main()
