@@ -107,6 +107,54 @@ def evaluate_fact_run(dataset: dict[str, Any], predictions: dict[str, dict[str, 
                        "Pilot results are diagnostic only, not benchmark estimates."]
     }
 
+
+def bootstrap_fact_confidence_intervals(
+    report: dict[str, Any], *, n_bootstrap: int = 2000,
+    confidence: float = 0.95, seed: int = 20261228,
+) -> dict[str, Any] | None:
+    """Descriptive case-level bootstrap intervals; unscored executions are excluded."""
+    import random
+
+    if n_bootstrap < 100:
+        raise ValueError("n_bootstrap must be at least 100")
+    if not 0 < confidence < 1:
+        raise ValueError("confidence must be between 0 and 1")
+    scored = [row for row in report.get("case_reports", []) if row.get("scored")]
+    if not scored:
+        return None
+
+    rng = random.Random(seed)
+    micro_f1_values = []
+    macro_f1_values = []
+    for _ in range(n_bootstrap):
+        sample = [scored[rng.randrange(len(scored))] for _ in scored]
+        tp = sum(row["true_positive"] for row in sample)
+        fp = sum(row["false_positive"] for row in sample)
+        fn = sum(row["false_negative"] for row in sample)
+        precision = tp / (tp + fp) if tp + fp else (1.0 if tp + fp + fn == 0 else 0.0)
+        recall = tp / (tp + fn) if tp + fn else (1.0 if tp + fp + fn == 0 else 0.0)
+        micro_f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        micro_f1_values.append(micro_f1)
+        macro_f1_values.append(sum(row["f1"] for row in sample) / len(sample))
+
+    def interval(values: list[float]) -> dict[str, float]:
+        ordered = sorted(values)
+        alpha = (1 - confidence) / 2
+        low = max(0, min(len(ordered) - 1, int(alpha * len(ordered))))
+        high = max(0, min(len(ordered) - 1, int((1 - alpha) * len(ordered)) - 1))
+        return {"lower": ordered[low], "upper": ordered[high]}
+
+    return {
+        "method": "percentile bootstrap over scored case IDs",
+        "scored_cases": len(scored),
+        "replicates": n_bootstrap,
+        "confidence": confidence,
+        "seed": seed,
+        "micro_f1": interval(micro_f1_values),
+        "macro_f1": interval(macro_f1_values),
+        "warning": "Descriptive only; intervals are unreliable for small or template-dependent samples and exclude unscored provider/validation failures.",
+    }
+
 def load_jsonl(path: Path) -> dict[str, dict[str, Any]]:
     rows = {}
     for n,line in enumerate(path.read_text(encoding="utf-8").splitlines(),1):
@@ -129,6 +177,8 @@ def main() -> None:
     errors = validate_fact_dataset(dataset)
     if errors:
         raise SystemExit("Invalid fact dataset: " + "; ".join(errors))
-    print(json.dumps(evaluate_fact_run(dataset,load_jsonl(args.predictions)),indent=2,sort_keys=True))
+    report = evaluate_fact_run(dataset,load_jsonl(args.predictions))
+    report["bootstrap_confidence_intervals"] = bootstrap_fact_confidence_intervals(report)
+    print(json.dumps(report,indent=2,sort_keys=True))
 
 if __name__=="__main__": main()
