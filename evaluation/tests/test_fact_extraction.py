@@ -259,5 +259,31 @@ class ControlledFactLabelNormalizationTests(unittest.TestCase):
         self.assertEqual(facts[0]["event_type"], "beta")
 
 
+class FocalEntitySubjectCanonicalizationTests(unittest.TestCase):
+    def test_canonicalizes_event_subject_when_quote_proves_entity(self):
+        from evaluation.fact_extraction import canonicalize_focal_entity_subjects
+        focal = "Project Atlas-0014"
+        facts = [{"subject": "maintenance release of Project Atlas-0014", "quote": "The maintenance release of Project Atlas-0014 was published on 2025-11-28."}]
+        self.assertEqual(canonicalize_focal_entity_subjects(facts, focal)[0]["subject"], focal)
+        self.assertEqual(facts[0]["subject"], "maintenance release of Project Atlas-0014")
+
+    def test_canonicalizes_bare_event_subject_when_quote_proves_entity(self):
+        from evaluation.fact_extraction import canonicalize_focal_entity_subjects
+        facts = [{"subject": "alpha release", "quote": "The alpha release of Project Atlas-0082 was published on 2025-12-29."}]
+        self.assertEqual(canonicalize_focal_entity_subjects(facts, "Project Atlas-0082")[0]["subject"], "Project Atlas-0082")
+
+    def test_rejects_unrelated_subject_prefix(self):
+        from evaluation.fact_extraction import canonicalize_focal_entity_subjects
+        facts = [{"subject": "Project Borealis controls Project Atlas-0014", "quote": "The maintenance release of Project Atlas-0014 was published on 2025-11-28."}]
+        with self.assertRaisesRegex(ValueError, "not a recognized controlled event subject"):
+            canonicalize_focal_entity_subjects(facts, "Project Atlas-0014")
+
+    def test_rejects_quote_without_focal_entity(self):
+        from evaluation.fact_extraction import canonicalize_focal_entity_subjects
+        facts = [{"subject": "maintenance release of Project Atlas-0014", "quote": "The maintenance release was published on 2025-11-28."}]
+        with self.assertRaisesRegex(ValueError, "quote does not prove"):
+            canonicalize_focal_entity_subjects(facts, "Project Atlas-0014")
+
+
 if __name__ == "__main__":
     unittest.main()
