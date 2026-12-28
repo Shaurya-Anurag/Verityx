@@ -277,6 +277,31 @@ def canonicalize_controlled_fact_labels(facts: list[dict[str, Any]]) -> list[dic
         normalized.append(item)
     return normalized
 
+
+def canonicalize_focal_entity_subjects(facts: list[dict[str, Any]], focal_entity: str) -> list[dict[str, Any]]:
+    """Canonicalize controlled event subjects only when the exact quote proves scope."""
+    if not isinstance(focal_entity, str) or not focal_entity.strip():
+        raise ValueError("focal_entity must be non-empty")
+    labels = ("stable", "alpha", "beta", "maintenance", "release-candidate")
+    pattern = re.compile(r"\b(" + "|".join(re.escape(x) for x in labels) + r")\s+release\b", re.IGNORECASE)
+    result = []
+    for index, fact in enumerate(facts):
+        item = dict(fact)
+        subject, quote = item.get("subject", ""), item.get("quote", "")
+        if subject == focal_entity:
+            result.append(item)
+            continue
+        match = pattern.search(quote)
+        if not match or focal_entity.casefold() not in quote.casefold():
+            raise ValueError(f"facts[{index}] quote does not prove a controlled event subject for focal entity {focal_entity!r}")
+        event = (match.group(1) + " release").casefold()
+        accepted = {event, (event + " of " + focal_entity).casefold()}
+        if not isinstance(subject, str) or subject.strip().casefold() not in accepted:
+            raise ValueError(f"facts[{index}] subject {subject!r} is not a recognized controlled event subject for focal entity {focal_entity!r}")
+        item["subject"] = focal_entity
+        result.append(item)
+    return result
+
 def build_fact_extraction_messages(
     claim: str,
     sources: list[dict[str, str]],
@@ -315,4 +340,5 @@ __all__ = [
     "identify_focal_entity",
     "filter_sources_to_focal_entity",
     "canonicalize_controlled_fact_labels",
+    "canonicalize_focal_entity_subjects",
 ]
