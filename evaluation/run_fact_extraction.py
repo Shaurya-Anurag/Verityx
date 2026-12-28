@@ -8,9 +8,13 @@ JSONL. Existing output files are never overwritten.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import subprocess
 import sys
 import time
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -27,8 +31,10 @@ from evaluation.fact_extraction import (
     build_fact_extraction_messages,
     build_fact_extraction_sources,
     validate_extracted_facts,
+    FACT_EXTRACTION_SYSTEM,
 )
 from evaluation.synthetic_fact_benchmark import validate_fact_dataset
+from evaluation.dataset_manifest import dataset_sha256
 
 
 class _InvalidModelResponse(ValueError):
@@ -133,6 +139,46 @@ def extract_case(
     return record
 
 
+
+def build_run_metadata(
+    dataset: dict[str, Any], *, endpoint: str, model: str,
+    timeout_seconds: float, temperature: float, max_tokens: int,
+) -> dict[str, Any]:
+    """Bind every prediction row to immutable data, code, prompt, and model settings."""
+    try:
+        git_commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=REPOSITORY_ROOT,
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        git_commit = None
+    return {
+        "schema_version": "verityx_fact_extraction_run_v1",
+        "run_id": str(uuid.uuid4()),
+        "started_at_utc": datetime.now(timezone.utc).isoformat(),
+        "git_commit": git_commit,
+        "dataset": {
+            "dataset_id": dataset.get("dataset_id"),
+            "version": dataset.get("version"),
+            "status": dataset.get("status"),
+            "case_count": len(dataset.get("cases", [])),
+            "sha256": dataset_sha256(dataset),
+        },
+        "model": {
+            "provider": "ollama_native",
+            "name": model,
+            "endpoint": endpoint,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "timeout_seconds": timeout_seconds,
+        },
+        "prompt": {
+            "version": FACT_EXTRACTION_PROMPT_VERSION,
+            "sha256": hashlib.sha256(FACT_EXTRACTION_SYSTEM.encode("utf-8")).hexdigest(),
+            "schema_version": "fact_extraction_schema_v1",
+        },
+    }
+
 def run_dataset(
     dataset: dict[str, Any],
     output: Path,
@@ -152,6 +198,10 @@ def run_dataset(
     if timeout_seconds <= 0 or not 0 <= temperature <= 2 or not 1 <= max_tokens <= 8192:
         raise ValueError("invalid timeout, temperature, or max_tokens")
     output.parent.mkdir(parents=True, exist_ok=True)
+    run_metadata = build_run_metadata(
+        dataset, endpoint=endpoint, model=model, timeout_seconds=timeout_seconds,
+        temperature=temperature, max_tokens=max_tokens,
+    )
     records = []
     # Exclusive create prevents accidental replacement of previous evidence.
     with output.open("x", encoding="utf-8", newline="\n") as handle:
@@ -162,6 +212,7 @@ def run_dataset(
                     timeout_seconds=timeout_seconds, temperature=temperature,
                     max_tokens=max_tokens,
                 )
+                record["run_metadata"] = run_metadata
                 records.append(record)
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 handle.flush()
