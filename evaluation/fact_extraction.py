@@ -201,14 +201,17 @@ def identify_focal_entity(claim: str, sources: list[dict[str, str]]) -> str:
     if not isinstance(claim, str) or not claim.strip():
         raise ValueError("claim must be a non-empty string")
     evidence = "\n".join(source.get("text", "") for source in sources)
-    candidates = set(re.findall(
-        r"\b(?:[A-Z][A-Za-z0-9._-]*)(?:\s+[A-Z][A-Za-z0-9._-]*)*\b",
-        claim,
-    ))
-    candidates = {
-        candidate for candidate in candidates
-        if len(candidate) > 1 and candidate in evidence
-    }
+    # Build every contiguous capitalized/name-like phrase, rather than using
+    # one greedy regex match. This preserves nested candidates after leading
+    # capitalized words (e.g. "Compare Project Atlas") and versioned names
+    # (e.g. "Python 3.14.0").
+    tokens = re.findall(r"[A-Z][A-Za-z0-9._-]*|\d+(?:\.\d+)*", claim)
+    candidates: set[str] = set()
+    for start in range(len(tokens)):
+        for end in range(start + 1, len(tokens) + 1):
+            candidate = " ".join(tokens[start:end])
+            if len(candidate) > 1 and candidate in evidence:
+                candidates.add(candidate)
     if not candidates:
         raise ValueError("could not identify a focal entity shared by claim and evidence")
     longest = max(map(len, candidates))
