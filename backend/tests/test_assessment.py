@@ -131,7 +131,7 @@ class AssessmentContractTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result["status"], "current")
         self.assertEqual(result["method"], "bifrost")
-        self.assertEqual(result["freshness_score"], 82)
+        self.assertIsNone(result["freshness_score"])
         self.assertTrue(result["rationale"])
         self.assertEqual(result["execution_status"], "completed")
         self.assertEqual(result["audit"]["provider"], "bifrost_openai_compatible")
