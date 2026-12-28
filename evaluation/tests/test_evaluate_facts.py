@@ -1,5 +1,5 @@
 import unittest
-from evaluation.evaluate_facts import evaluate_fact_run, score_fact_sets
+from evaluation.evaluate_facts import evaluate_fact_run, score_fact_sets, bootstrap_fact_confidence_intervals
 
 class FactScoringTests(unittest.TestCase):
     def fact(self, **overrides):
@@ -64,5 +64,28 @@ class FactScoringTests(unittest.TestCase):
         result=evaluate_fact_run(d,p)
         self.assertIsNone(result["macro"]["f1"])
         self.assertEqual(result["macro"]["scored_cases"], 0)
+
+
+    def test_case_bootstrap_is_reproducible_and_reports_sample_size(self):
+        dataset = {"dataset_id": "pilot", "cases": [
+            {"id": "a", "annotation": {"gold_facts": [self.fact()]}},
+            {"id": "b", "annotation": {"gold_facts": [self.fact()]}},
+        ]}
+        predictions = {
+            "a": {"execution_status": "completed", "validation_status": "passed", "extracted_facts": [self.fact()]},
+            "b": {"execution_status": "completed", "validation_status": "passed", "extracted_facts": []},
+        }
+        report = evaluate_fact_run(dataset, predictions)
+        first = bootstrap_fact_confidence_intervals(report, n_bootstrap=200, seed=9)
+        second = bootstrap_fact_confidence_intervals(report, n_bootstrap=200, seed=9)
+        self.assertEqual(first, second)
+        self.assertEqual(first["scored_cases"], 2)
+        self.assertIn("micro_f1", first)
+        self.assertIn("macro_f1", first)
+
+    def test_bootstrap_returns_none_when_no_cases_are_scored(self):
+        report = {"case_reports": [{"id": "x", "scored": False}]}
+        self.assertIsNone(bootstrap_fact_confidence_intervals(report, n_bootstrap=100))
+
 
 if __name__=="__main__": unittest.main()
