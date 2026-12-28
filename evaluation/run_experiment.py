@@ -7,6 +7,7 @@ conditions: retrieval_only, full_context, and context_preserving.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import asyncio
 import json
 import os
@@ -195,7 +196,12 @@ def build_run_metadata(dataset: dict[str, Any], condition: str, *, dataset_path:
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
         "git_commit": commit,
         "dataset": {"dataset_id": dataset.get("dataset_id"), "version": dataset.get("version"), "status": dataset.get("status"), "case_count": len(dataset.get("cases", [])), "sha256": dataset_sha256(dataset), "source_file": dataset_path.name if dataset_path else None},
-        "experiment": {"condition": condition, "prompt_version": PROMPT_VERSION if condition != "retrieval_only" else None},
+        "experiment": {
+            "condition": condition,
+            "prompt_version": PROMPT_VERSION if condition != "retrieval_only" else None,
+            "system_prompt_sha256": hashlib.sha256(SYSTEM.encode("utf-8")).hexdigest() if condition != "retrieval_only" else None,
+            "evidence_preparation": "context_preserving_v1" if condition == "context_preserving" else condition,
+        },
         "model": {"provider": "bifrost_openai_compatible" if condition != "retrieval_only" else None, "name": model or None, "base_url": base_url or None, "temperature": 0.1 if condition != "retrieval_only" else None, "max_tokens": max_tokens if condition != "retrieval_only" else None},
         "execution": {"timeout_seconds": timeout_seconds, "concurrency": concurrency},
     }
