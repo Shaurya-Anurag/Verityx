@@ -77,6 +77,9 @@ def build_evidence(case: dict[str, Any], condition: str) -> list[dict[str, Any]]
             "source": source.get("domain", "Unknown"),
             "content": _source_text(source),
             "score": None,
+            "source_id": source.get("source_id"),
+            "published_date": source.get("published_date"),
+            "captured_at": source.get("captured_at"),
         })
     if condition == "context_preserving":
         return compact_evidence_for_assessment(case["claim"], sources)
