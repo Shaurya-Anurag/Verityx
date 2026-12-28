@@ -87,6 +87,8 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.assertEqual(metadata["dataset"]["sha256"], dataset_sha256(dataset))
         self.assertEqual(metadata["dataset"]["case_count"], 1)
         self.assertEqual(metadata["experiment"]["condition"], "retrieval_only")
+        self.assertIsNone(metadata["experiment"]["system_prompt_sha256"])
+        self.assertEqual(metadata["experiment"]["evidence_preparation"], "retrieval_only")
         self.assertEqual(metadata["schema_version"], "verityx_experiment_run_v1")
         self.assertTrue(metadata["run_id"])
 
