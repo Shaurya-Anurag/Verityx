@@ -35,6 +35,7 @@ from evaluation.fact_extraction import (
     identify_focal_entity,
     filter_sources_to_focal_entity,
     canonicalize_controlled_fact_labels,
+    canonicalize_focal_entity_subjects,
 )
 from evaluation.synthetic_fact_benchmark import validate_fact_dataset
 from evaluation.dataset_manifest import dataset_sha256
@@ -136,12 +137,9 @@ def extract_case(
                 validated["facts"] = canonicalize_controlled_fact_labels(
                     validated["facts"]
                 )
-                for index, fact in enumerate(validated["facts"]):
-                    if fact["subject"] != focal_entity:
-                        raise ValueError(
-                            f"facts[{index}] subject {fact['subject']!r} does not "
-                            f"match focal entity {focal_entity!r}"
-                        )
+                validated["facts"] = canonicalize_focal_entity_subjects(
+                    validated["facts"], focal_entity
+                )
             except Exception as exc:
                 record.update(
                     execution_status="completed",
@@ -205,9 +203,9 @@ def build_run_metadata(
             "schema_version": "fact_extraction_schema_v1",
         },
         "postprocessing": {
-            "policy_version": "quote_grounded_controlled_labels_v1",
-            "description": "Normalize controlled release/security event labels only when exact supporting quote contains the corresponding event phrase.",
-            "scope": "controlled synthetic event vocabulary; not a general-purpose ontology mapper",
+            "policy_version": "quote_grounded_controlled_labels_v1+focal_subject_v1",
+            "description": "Normalize controlled labels and event-phrase subjects only when the exact quote contains the focal entity and matching controlled event phrase.",
+            "scope": "controlled synthetic vocabulary; fail-closed subject canonicalization; not a general-purpose ontology mapper",
         },
     }
 
