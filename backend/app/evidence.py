@@ -126,6 +126,9 @@ def compact_evidence_for_assessment(
             "url": str(source.get("url") or "")[:1000],
             "domain": str(source.get("source") or "Unknown")[:200],
             "retrieval_score": source.get("score"),
+            "published_date": source.get("published_date"),
+            "captured_at": source.get("captured_at"),
+            "source_id": source.get("source_id"),
             "relevant_passages": selected,
         })
 
