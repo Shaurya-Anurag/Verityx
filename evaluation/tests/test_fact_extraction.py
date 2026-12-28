@@ -204,5 +204,60 @@ class FactExtractionPromptTests(unittest.TestCase):
             build_fact_extraction_sources(case)
 
 
+class ControlledFactLabelNormalizationTests(unittest.TestCase):
+    def test_expands_truncated_release_event_type_from_exact_quote(self):
+        from evaluation.fact_extraction import canonicalize_controlled_fact_labels
+        facts = [{
+            "event_type": "stable",
+            "predicate": "release date",
+            "quote": "The stable release of Project Atlas was published on 2026-01-23.",
+        }]
+        result = canonicalize_controlled_fact_labels(facts)
+        self.assertEqual(result[0]["event_type"], "stable release")
+        self.assertEqual(result[0]["predicate"], "release date")
+
+    def test_normalizes_surface_release_predicate_from_exact_quote(self):
+        from evaluation.fact_extraction import canonicalize_controlled_fact_labels
+        facts = [{
+            "event_type": "alpha release",
+            "predicate": "publish date",
+            "quote": "The alpha release of Project Atlas was published on 2026-01-23.",
+        }]
+        result = canonicalize_controlled_fact_labels(facts)
+        self.assertEqual(result[0]["event_type"], "alpha release")
+        self.assertEqual(result[0]["predicate"], "release date")
+
+    def test_normalizes_security_update_only_when_quote_supports_it(self):
+        from evaluation.fact_extraction import canonicalize_controlled_fact_labels
+        facts = [{
+            "event_type": "security update",
+            "predicate": "issue date",
+            "quote": "The security update for Project Atlas was issued on 2025-04-14.",
+        }]
+        result = canonicalize_controlled_fact_labels(facts)
+        self.assertEqual(result[0]["event_type"], "security update")
+        self.assertEqual(result[0]["predicate"], "issue date")
+
+    def test_does_not_rewrite_unrecognized_quote(self):
+        from evaluation.fact_extraction import canonicalize_controlled_fact_labels
+        facts = [{
+            "event_type": "deployment",
+            "predicate": "publish date",
+            "quote": "Project Atlas entered production in January.",
+        }]
+        result = canonicalize_controlled_fact_labels(facts)
+        self.assertEqual(result, facts)
+
+    def test_does_not_mutate_input_facts(self):
+        from evaluation.fact_extraction import canonicalize_controlled_fact_labels
+        facts = [{
+            "event_type": "beta",
+            "predicate": "publish date",
+            "quote": "The beta release of Project Atlas was published on 2026-01-23.",
+        }]
+        canonicalize_controlled_fact_labels(facts)
+        self.assertEqual(facts[0]["event_type"], "beta")
+
+
 if __name__ == "__main__":
     unittest.main()
