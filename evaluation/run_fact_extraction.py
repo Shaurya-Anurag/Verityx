@@ -28,7 +28,7 @@ from evaluation.fact_extraction import (
     build_fact_extraction_sources,
     validate_extracted_facts,
 )
-from evaluation.validate_dataset import validate_dataset
+from evaluation.synthetic_fact_benchmark import validate_fact_dataset
 
 
 class _InvalidModelResponse(ValueError):
@@ -189,7 +189,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     dataset = json.loads(args.dataset.read_text(encoding="utf-8"))
-    errors = validate_dataset(dataset)
+    errors = validate_fact_dataset(dataset)
     if errors:
         raise SystemExit("Invalid dataset: " + "; ".join(errors))
     if dataset.get("status") != "frozen" and not args.allow_pilot:
