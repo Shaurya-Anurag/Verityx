@@ -55,6 +55,21 @@ class EvidencePreparationTests(unittest.TestCase):
         self.assertTrue(any("alpha 1" in p and "2024-10-15" in p for p in passages))
         self.assertTrue(any("final" in p and "2025-10-07" in p for p in passages))
 
+    def test_source_temporal_provenance_survives_compaction(self):
+        evidence = [{
+            "title": "Official release",
+            "url": "https://example.org/release",
+            "source": "example.org",
+            "source_id": "S7",
+            "published_date": "2026-12-01",
+            "captured_at": "2026-12-28T10:00:00Z",
+            "content": "Product 2.0 final release date: 2026-11-30.",
+        }]
+        result = compact_evidence_for_assessment("Product 2.0 final release date", evidence)[0]
+        self.assertEqual(result["source_id"], "S7")
+        self.assertEqual(result["published_date"], "2026-12-01")
+        self.assertEqual(result["captured_at"], "2026-12-28T10:00:00Z")
+
     def test_oversized_passage_is_not_truncated_mid_fact(self):
         evidence = [{
             "title": "Long source",
