@@ -85,6 +85,12 @@ def compact_evidence_for_assessment(
     claim_terms = _terms(claim)
     compact: list[dict[str, Any]] = []
 
+    domain_counts: dict[str, int] = {}
+    for source in evidence:
+        raw_domain = str(source.get("source") or "").strip().lower()
+        domain = raw_domain.removeprefix("www.") or "unknown"
+        domain_counts[domain] = domain_counts.get(domain, 0) + 1
+
     for source_index, source in enumerate(evidence, 1):
         content = str(source.get("content") or "")
         candidates: list[tuple[int, int, str]] = []
@@ -121,14 +127,15 @@ def compact_evidence_for_assessment(
             if position in selected_positions
         ]
         compact.append({
-            "source_id": source_index,
+            "source_id": str(source.get("source_id") or f"S{source_index}")[:100],
             "title": str(source.get("title") or "Untitled source")[:240],
             "url": str(source.get("url") or "")[:1000],
             "domain": str(source.get("source") or "Unknown")[:200],
+            "independence_group": (str(source.get("source") or "Unknown").strip().lower().removeprefix("www.") or "unknown"),
+            "same_domain_source_count": domain_counts.get((str(source.get("source") or "").strip().lower().removeprefix("www.") or "unknown"), 1),
             "retrieval_score": source.get("score"),
             "published_date": source.get("published_date"),
             "captured_at": source.get("captured_at"),
-            "source_id": source.get("source_id"),
             "relevant_passages": selected,
         })
 
