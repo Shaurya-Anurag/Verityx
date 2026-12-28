@@ -32,6 +32,8 @@ from evaluation.fact_extraction import (
     build_fact_extraction_sources,
     validate_extracted_facts,
     FACT_EXTRACTION_SYSTEM,
+    identify_focal_entity,
+    filter_sources_to_focal_entity,
 )
 from evaluation.synthetic_fact_benchmark import validate_fact_dataset
 from evaluation.dataset_manifest import dataset_sha256
@@ -54,7 +56,17 @@ def extract_case(
     """Extract and validate facts for one case; preserve failures as records."""
     started = time.perf_counter()
     sources = build_fact_extraction_sources(case)
-    messages = build_fact_extraction_messages(case["claim"], sources)
+    focal_entity = None
+    filtered_sources = sources
+    scope_error = None
+    try:
+        focal_entity = identify_focal_entity(case["claim"], sources)
+        filtered_sources = filter_sources_to_focal_entity(sources, focal_entity)
+        if not filtered_sources:
+            raise ValueError("focal entity filtering removed every evidence passage")
+    except ValueError as exc:
+        scope_error = str(exc)
+    messages = build_fact_extraction_messages(case["claim"], filtered_sources)
     record: dict[str, Any] = {
         "id": case["id"],
         "execution_status": "provider_error",
@@ -67,6 +79,9 @@ def extract_case(
         "temperature": temperature,
         "max_tokens": max_tokens,
         "source_count": len(sources),
+        "filtered_source_count": len(filtered_sources),
+        "focal_entity": focal_entity,
+        "scope_error": scope_error,
         "raw_response": None,
         "extracted_facts": None,
         "error_type": None,
@@ -114,7 +129,15 @@ def extract_case(
             except (json.JSONDecodeError, TypeError) as exc:
                 raise _InvalidModelResponse(f"{type(exc).__name__}: {exc}") from exc
             try:
+                if scope_error:
+                    raise ValueError(f"focal entity scope unresolved: {scope_error}")
                 validated = validate_extracted_facts(parsed, sources)
+                for index, fact in enumerate(validated["facts"]):
+                    if fact["subject"] != focal_entity:
+                        raise ValueError(
+                            f"facts[{index}] subject {fact['subject']!r} does not "
+                            f"match focal entity {focal_entity!r}"
+                        )
             except Exception as exc:
                 record.update(
                     execution_status="completed",
