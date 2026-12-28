@@ -194,3 +194,8 @@ analyses and evidence/hash mismatches. It deliberately does not create
 `gold_status`, annotation rationale or gold facts. Review source suitability,
 then send the draft through the independent annotation process before adding
 it to a benchmark dataset.
+
+
+## Automated synthetic fact-extraction evaluation
+
+See [`SYNTHETIC_BENCHMARK.md`](SYNTHETIC_BENCHMARK.md) for the deterministic, no-human-reference extraction benchmark, reproducible generation commands, Ollama runs, scoring, and interpretation limits. This controlled synthetic benchmark is not a substitute for independent real-world factuality validation.
