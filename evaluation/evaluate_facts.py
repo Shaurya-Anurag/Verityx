@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Score extracted facts against independently annotated fact-level references."""
 from __future__ import annotations
-import argparse, json, re, unicodedata
+import argparse, json, re, unicodedata, sys
 from pathlib import Path
 from typing import Any
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 FACT_FIELDS = ("source_id", "subject", "event_type", "predicate", "value")
 
