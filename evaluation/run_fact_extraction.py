@@ -34,6 +34,7 @@ from evaluation.fact_extraction import (
     FACT_EXTRACTION_SYSTEM,
     identify_focal_entity,
     filter_sources_to_focal_entity,
+    canonicalize_controlled_fact_labels,
 )
 from evaluation.synthetic_fact_benchmark import validate_fact_dataset
 from evaluation.dataset_manifest import dataset_sha256
@@ -132,6 +133,9 @@ def extract_case(
                 if scope_error:
                     raise ValueError(f"focal entity scope unresolved: {scope_error}")
                 validated = validate_extracted_facts(parsed, sources)
+                validated["facts"] = canonicalize_controlled_fact_labels(
+                    validated["facts"]
+                )
                 for index, fact in enumerate(validated["facts"]):
                     if fact["subject"] != focal_entity:
                         raise ValueError(
@@ -199,6 +203,11 @@ def build_run_metadata(
             "version": FACT_EXTRACTION_PROMPT_VERSION,
             "sha256": hashlib.sha256(FACT_EXTRACTION_SYSTEM.encode("utf-8")).hexdigest(),
             "schema_version": "fact_extraction_schema_v1",
+        },
+        "postprocessing": {
+            "policy_version": "quote_grounded_controlled_labels_v1",
+            "description": "Normalize controlled release/security event labels only when exact supporting quote contains the corresponding event phrase.",
+            "scope": "controlled synthetic event vocabulary; not a general-purpose ontology mapper",
         },
     }
 
