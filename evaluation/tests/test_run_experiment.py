@@ -25,6 +25,21 @@ class ExperimentRunnerTests(unittest.TestCase):
         evidence = build_evidence(self.case, "full_context")
         self.assertIn("Release date: Oct. 7, 2025.", evidence[0]["content"])
 
+    def test_source_temporal_metadata_survives_experiment_preparation(self):
+        case = {
+            "claim": "A product release claim",
+            "evidence_snapshot": [{
+                "source_id": "S1", "title": "Release", "url": "https://example.org",
+                "domain": "example.org", "published_date": "2026-12-01",
+                "captured_at": "2026-12-28T10:00:00Z",
+                "passages": ["Product 2.0 final release date: 2026-11-30."],
+            }],
+        }
+        source = build_evidence(case, "full_context")[0]
+        self.assertEqual(source["source_id"], "S1")
+        self.assertEqual(source["published_date"], "2026-12-01")
+        self.assertEqual(source["captured_at"], "2026-12-28T10:00:00Z")
+
     def test_context_preserving_uses_preparation_module(self):
         evidence = build_evidence(self.case, "context_preserving")
         joined = json.dumps(evidence)
