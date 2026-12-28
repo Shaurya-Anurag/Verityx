@@ -78,7 +78,13 @@ Classify each source by its relation to the claim:
 - IRRELEVANT: does not bear on the claim.
 Across sources, weigh directness, source authority, and independence. Do not count two pages from the same domain as fully independent corroboration. Ignore unrelated dates.
 Return exactly the required assessment object. Use "contradicted" when credible direct evidence establishes an incompatible fact; use "insufficient_evidence" only when the supplied evidence does not establish support or contradiction. "potentially_stale" means evidence may no longer describe the current state; it does not mean false. Do not invent facts.
-Set freshness_score to null: evidence freshness has not yet been operationally calibrated."""
+Set freshness_score to null: evidence freshness has not yet been operationally calibrated.
+Use source publication dates only as metadata; distinguish publication time, capture time,
+and the date of the event asserted. A newer page is not automatically more authoritative.
+Before choosing insufficient_evidence, explicitly check whether any selected passage
+states an incompatible value for the exact same subject, predicate and event type.
+If two sources describe different milestones, treat them as context rather than conflict.
+Never infer a contradiction from dates alone when the event type or entity differs."""
   schema={
    "type":"object",
    "properties":{
@@ -119,9 +125,10 @@ Set freshness_score to null: evidence freshness has not yet been operationally c
     raise ValueError("Bifrost returned empty or non-text message content.")
    obj=json.loads(content)
    validated=validate_assessment_payload(obj)
+   validated["freshness_score"]=None
    raw_hash=hashlib.sha256(content.encode("utf-8")).hexdigest()
    return {**validated,"method":"bifrost","execution_status":"completed","audit":{
-    "provider":"bifrost_openai_compatible","model":model,"prompt_version":"live_assessment_v1",
+    "provider":"bifrost_openai_compatible","model":model,"prompt_version":"live_assessment_v2",
     "temperature":0.1,"max_tokens":max_tokens,"timeout_seconds":timeout_seconds,
     "latency_seconds":round(time.perf_counter()-started,6),"prepared_evidence":prepared,
     "raw_response_sha256":raw_hash,"raw_response":content,"finish_reason":choice.get("finish_reason"),
