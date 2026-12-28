@@ -200,9 +200,9 @@ def identify_focal_entity(claim: str, sources: list[dict[str, str]]) -> str:
     """
     if not isinstance(claim, str) or not claim.strip():
         raise ValueError("claim must be a non-empty string")
-    evidence = "\\n".join(source.get("text", "") for source in sources)
+    evidence = "\n".join(source.get("text", "") for source in sources)
     candidates = set(re.findall(
-        r"\\b(?:[A-Z][A-Za-z0-9._-]*)(?:\\s+[A-Z][A-Za-z0-9._-]*)*\\b",
+        r"\b(?:[A-Z][A-Za-z0-9._-]*)(?:\s+[A-Z][A-Za-z0-9._-]*)*\b",
         claim,
     ))
     candidates = {
@@ -227,11 +227,11 @@ def filter_sources_to_focal_entity(
     filtered = []
     for source in sources:
         passages = [
-            passage for passage in source["text"].split("\\n")
+            passage for passage in source["text"].split("\n")
             if focal_entity in passage
         ]
         if passages:
-            filtered.append({**source, "text": "\\n".join(passages)})
+            filtered.append({**source, "text": "\n".join(passages)})
     return filtered
 
 
