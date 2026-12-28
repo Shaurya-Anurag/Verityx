@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 import httpx
 
-from evaluation.run_fact_extraction import extract_case, run_dataset
+from evaluation.run_fact_extraction import extract_case, run_dataset, build_run_metadata
 
 
 class FactExtractionRunnerTests(unittest.TestCase):
@@ -46,6 +46,18 @@ class FactExtractionRunnerTests(unittest.TestCase):
             "value": "Oct. 7, 2025",
             "quote": "Release date: Oct. 7, 2025.",
         }]})
+
+    def test_run_metadata_binds_dataset_model_and_prompt_provenance(self):
+        metadata = build_run_metadata(
+            self.dataset, endpoint="http://localhost:11434/api/chat",
+            model="qwen3:4b", timeout_seconds=300, temperature=0.1, max_tokens=700,
+        )
+        self.assertEqual(metadata["schema_version"], "verityx_fact_extraction_run_v1")
+        self.assertEqual(metadata["dataset"]["case_count"], len(self.dataset["cases"]))
+        self.assertEqual(len(metadata["dataset"]["sha256"]), 64)
+        self.assertEqual(metadata["model"]["name"], "qwen3:4b")
+        self.assertEqual(metadata["prompt"]["version"], "source_fact_extraction_v1")
+        self.assertEqual(len(metadata["prompt"]["sha256"]), 64)
 
     def test_success_records_raw_and_validated_facts_and_metrics(self):
         client = self.mock_client(self.valid_content())
