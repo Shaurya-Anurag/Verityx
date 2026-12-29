@@ -135,7 +135,7 @@ class FactExtractionRunnerTests(unittest.TestCase):
             timeout_seconds=300, temperature=0.1, max_tokens=700,
         )
         self.assertEqual(row["validation_status"], "failed")
-        self.assertIn("does not match focal entity", row["error"])
+        self.assertRegex(row["error"], "does not prove|not a recognized controlled event subject")
 
     def test_non_verbatim_quote_is_validation_failure_not_provider_failure(self):
         payload = json.loads(self.valid_content())

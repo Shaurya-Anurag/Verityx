@@ -17,10 +17,12 @@
       "title": "World malaria report 2025",
       "url": "https://cdn.who.int/media/docs/default-source/malaria/world-malaria-reports/world-malaria-report-2025-mobile-app.pdf",
       "domain": "cdn.who.int",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:55:04Z",
       "passages": [
         "In 2024, there were 3900 malaria deaths (Table 2.7), with India accounting for 88.7% of all deaths in the region."
-      ]
+      ],
+      "snapshot_sha256": "0e736f403d1ded8b2b478d08bf959b3abb9c88919bbc4f367302ab4e974c950f",
+      "snapshot_path": "evaluation/source_snapshots/candidate-india-malaria-exact-count-insufficient-evidence-001/S1.bin"
     }
   ],
   "retrieval": {

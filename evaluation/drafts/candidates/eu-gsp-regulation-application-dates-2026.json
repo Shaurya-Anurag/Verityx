@@ -17,11 +17,13 @@
       "title": "Regulation (EU) 2026/1395, Article 52",
       "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A32026R1395",
       "domain": "eur-lex.europa.eu",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:54:48Z",
       "passages": [
         "This Regulation shall enter into force on the twentieth day following that of its publication in the Official Journal of the European Union.",
         "It shall apply from 1 January 2027. However, Article 5(2), Article 8(2), Article 10(7), Article 15(12), Article 23(15), Article 26(4), Article 34(3) and Article 45 shall apply from 12 July 2026."
-      ]
+      ],
+      "snapshot_sha256": "33a9f6fd20220ce707cb0aebc496be8b9864163999bd01d98023b18c863d1cdd",
+      "snapshot_path": "evaluation/source_snapshots/candidate-eu-gsp-regulation-application-dates-2026-001/S1.bin"
     }
   ],
   "retrieval": {

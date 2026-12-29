@@ -1,0 +1,440 @@
+{
+  "dataset_id": "verityx_candidate_pilot",
+  "version": "0.1.0",
+  "status": "development",
+  "annotation_stage": "pre_annotation",
+  "cases": [
+    {
+      "id": "candidate-azure-storage-incident-2026-12-13-001",
+      "claim": "The December 2026 Azure Storage incident affected Azure Storage infrastructure across 57 public Azure regions.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "Post Incident Review (PIR) – Azure Storage and dependent services – Failures and unavailability in multiple regions",
+          "url": "https://azure.status.microsoft/status/history/?trackingId=YG6T-SK8",
+          "domain": "azure.status.microsoft",
+          "captured_at": "2026-12-27T20:54:44Z",
+          "passages": [
+            "Between 17:20 UTC on 13 December and 11:55 UTC on 14 December 2026, a subset of Azure Storage infrastructure across multiple Azure public cloud regions experienced failures that made some storage resources unavailable.",
+            "Although 57 public Azure regions experienced some impact, no more than 10% of Storage nodes in any one region were affected during the incident."
+          ],
+          "snapshot_sha256": "6d5aac090dc9c10815b465dbf9f3b34004bb312d441f40c978bbec7309998dec",
+          "snapshot_path": "evaluation/source_snapshots/candidate-azure-storage-incident-2026-12-13-001/S1.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_source_review",
+        "query": "Azure Storage December 2026 post incident review 57 regions",
+        "retrieved_at": null,
+        "snapshot_completeness": "Selected exact passages from Microsoft's official status history; full page not archived."
+      },
+      "provenance": {
+        "origin": "official_vendor_status_review",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled candidate. Single vendor-authored post-incident review; no independent corroborating publisher. Verify exact claim scope and archive capture before annotation."
+      },
+      "claim_family": "incident_impact",
+      "difficulty_tags": [
+        "regional-scope",
+        "incident-window",
+        "vendor-self-report"
+      ]
+    },
+    {
+      "id": "candidate-django60-release-date-001",
+      "claim": "Django 6.0 was released on December 3, 2025.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "Django 6.0 released",
+          "url": "https://www.djangoproject.com/weblog/2025/dec/03/django-60-released/",
+          "domain": "www.djangoproject.com",
+          "captured_at": "2026-12-27T20:54:44Z",
+          "passages": [
+            "The Django team is happy to announce the release of Django 6.0.",
+            "Posted by Natalia Bidart on Dec. 3, 2025."
+          ],
+          "snapshot_sha256": "fe6ee77cf5fb08c302ccc22d8ef43c0b3d2f68980e614a074bf9afab7b84aec8",
+          "snapshot_path": "evaluation/source_snapshots/candidate-django60-release-date-001/S1.bin"
+        },
+        {
+          "source_id": "S2",
+          "title": "Django 6.0 release notes",
+          "url": "https://docs.djangoproject.com/en/6.0/releases/6.0/",
+          "domain": "docs.djangoproject.com",
+          "captured_at": "2026-12-27T20:54:45Z",
+          "passages": [
+            "December 3, 2025",
+            "Welcome to Django 6.0!"
+          ],
+          "snapshot_sha256": "9caa40ad0f0f002574b491287a303d9e4fee79903766b79dbb309bbe2b94525e",
+          "snapshot_path": "evaluation/source_snapshots/candidate-django60-release-date-001/S2.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_source_review",
+        "query": "Django 6.0 release date",
+        "retrieved_at": null,
+        "snapshot_completeness": "selected exact passages from official announcement and release notes; not full-page archival capture"
+      },
+      "provenance": {
+        "origin": "official_source_candidate_collection",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled candidate only. Announcement and documentation belong to the Django project and should not be treated as independent publishers. Verify exact passages and record capture timestamp during formal snapshotting."
+      },
+      "claim_family": "software_release",
+      "difficulty_tags": [
+        "announcement-vs-documentation",
+        "same-publisher"
+      ]
+    },
+    {
+      "id": "candidate-electron-cve-2026-102672-patched-versions-001",
+      "claim": "Electron CVE-2026-102672 is fixed in versions 39.8.10, 41.10.5, and 42.0.0-beta.2; affected ranges are branch-specific.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "Electron: Local race condition in Squirrel.Mac update installation on macOS (CVE-2026-102672)",
+          "url": "https://github.com/advisories/GHSA-vv43-5jgx-7qv8",
+          "domain": "github.com",
+          "captured_at": "2026-12-27T20:54:46Z",
+          "passages": [
+            "< 39.8.10",
+            ">= 40.0.0-alpha.1, < 41.10.5",
+            ">= 42.0.0-alpha.1, < 42.0.0-beta.2",
+            "39.8.10",
+            "41.10.5",
+            "42.0.0-beta.2",
+            "Apps are only affected on macOS if they ship Squirrel.Mac-based auto-updates."
+          ],
+          "snapshot_sha256": "a8d2a63304226bdcf521998e193e005ce1c6dd8340b60647190be96ce20f5b88",
+          "snapshot_path": "evaluation/source_snapshots/candidate-electron-cve-2026-102672-patched-versions-001/S1.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_source_review",
+        "query": "CVE-2026-102672 Electron affected patched versions",
+        "retrieved_at": null,
+        "snapshot_completeness": "exact affected and patched version passages from GitHub-reviewed Electron advisory; formal capture and upstream cross-check still required"
+      },
+      "provenance": {
+        "origin": "official_advisory_candidate_collection",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled security candidate. Preserve separate semver ranges and platform/applicability condition; do not flatten to one minimum version."
+      },
+      "claim_family": "security_advisory",
+      "difficulty_tags": [
+        "branch-specific-semver-ranges",
+        "platform-scope",
+        "local-attack-prerequisite"
+      ]
+    },
+    {
+      "id": "candidate-eu-gsp-regulation-application-dates-2026-001",
+      "claim": "Regulation (EU) 2026/1395 applies generally from 1 January 2027, while specified provisions apply from 12 July 2026.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "Regulation (EU) 2026/1395, Article 52",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A32026R1395",
+          "domain": "eur-lex.europa.eu",
+          "captured_at": "2026-12-27T20:54:48Z",
+          "passages": [
+            "This Regulation shall enter into force on the twentieth day following that of its publication in the Official Journal of the European Union.",
+            "It shall apply from 1 January 2027. However, Article 5(2), Article 8(2), Article 10(7), Article 15(12), Article 23(15), Article 26(4), Article 34(3) and Article 45 shall apply from 12 July 2026."
+          ],
+          "snapshot_sha256": "33a9f6fd20220ce707cb0aebc496be8b9864163999bd01d98023b18c863d1cdd",
+          "snapshot_path": "evaluation/source_snapshots/candidate-eu-gsp-regulation-application-dates-2026-001/S1.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_source_review",
+        "query": "Regulation EU 2026/1395 Article 52 entry into force application date exceptions",
+        "retrieved_at": null,
+        "snapshot_completeness": "exact Article 52 passages from Official Journal PDF; full formal capture still required"
+      },
+      "provenance": {
+        "origin": "official_source_candidate_collection",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled policy candidate. Distinguishes entry into force from general application and enumerated early-applying provisions. Do not collapse the dates."
+      },
+      "claim_family": "policy_effective_date",
+      "difficulty_tags": [
+        "entry-into-force-vs-application",
+        "staged-commencement",
+        "exception-clauses"
+      ]
+    },
+    {
+      "id": "candidate-global-electricity-generation-2025-quantitative-001",
+      "claim": "Global electricity generation in 2025 was 31.8 trillion kilowatt-hours, compared with 15.1 trillion kilowatt-hours in 2000.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "Global electricity generation more than doubled from 2000 to 2025",
+          "url": "https://www.eia.gov/TODAYinENERGY/detail.php?id=68525",
+          "domain": "www.eia.gov",
+          "captured_at": "2026-12-27T20:54:50Z",
+          "passages": [
+            "The world generated 31.8 trillion kilowatthours (kWh) of electricity in 2025, more than double the 15.1 trillion kWh generated in 2000, according to our recently updated International Energy Statistics data.",
+            "Data source: U.S. Energy Information Administration, International Energy Statistics"
+          ],
+          "snapshot_sha256": "5e556d4105f5c9dc8183179711cf14ac928d37b23feeb486697b8e9e6b9b62f7",
+          "snapshot_path": "evaluation/source_snapshots/candidate-global-electricity-generation-2025-quantitative-001/S1.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_source_review",
+        "query": "EIA global electricity generation 2025 31.8 trillion kWh 2000 15.1",
+        "retrieved_at": null,
+        "snapshot_completeness": "exact quantitative statement and named source dataset from EIA analysis; underlying data series should be captured for replication"
+      },
+      "provenance": {
+        "origin": "official_statistical_source_candidate_collection",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled quantitative candidate. Preserve units, year, and EIA's description of the underlying series as recently updated."
+      },
+      "claim_family": "quantitative_energy",
+      "difficulty_tags": [
+        "units",
+        "time-series-comparison",
+        "underlying-dataset"
+      ]
+    },
+    {
+      "id": "candidate-global-renewables-share-2025-rounding-discrepancy-001",
+      "claim": "Renewables accounted for exactly 34.0% of global electricity generation in 2025.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "Global electricity generation more than doubled from 2000 to 2025",
+          "url": "https://www.eia.gov/TODAYinENERGY/detail.php?id=68525",
+          "domain": "www.eia.gov",
+          "captured_at": "2026-12-27T20:54:50Z",
+          "passages": [
+            "Renewables made up 19% of the world’s generation mix in 2000 and increased to 34% in 2025, surpassing coal as the largest source of the world’s electricity generation in 2025."
+          ],
+          "snapshot_sha256": "5e556d4105f5c9dc8183179711cf14ac928d37b23feeb486697b8e9e6b9b62f7",
+          "snapshot_path": "evaluation/source_snapshots/candidate-global-renewables-share-2025-rounding-discrepancy-001/S1.bin"
+        },
+        {
+          "source_id": "S2",
+          "title": "Global Electricity Review 2026",
+          "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/",
+          "domain": "ember-energy.org",
+          "captured_at": "2026-12-27T20:54:51Z",
+          "passages": [
+            "33.8%",
+            "Share of renewables in global power generation in 2025 – above a third for the first time, overtaking coal"
+          ],
+          "snapshot_sha256": "4f3896c98d812530ecc178719cc0b2f5d0f0c9a43f03b93f6e83e67d25737e23",
+          "snapshot_path": "evaluation/source_snapshots/candidate-global-renewables-share-2025-rounding-discrepancy-001/S2.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_and_research_source_review",
+        "query": "2025 global renewables share EIA 34% Ember 33.8%",
+        "retrieved_at": null,
+        "snapshot_completeness": "selected exact passages from EIA and Ember; underlying definitions and datasets not yet harmonized"
+      },
+      "provenance": {
+        "origin": "cross_publisher_quantitative_candidate_collection",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled apparent-discrepancy case. 34% may be a rounded presentation of 33.8%, not a substantive contradiction. Annotators must inspect precision, definitions, and source methods rather than assume disagreement."
+      },
+      "claim_family": "cross_source_quantitative_comparison",
+      "difficulty_tags": [
+        "rounding",
+        "measurement-definition",
+        "apparent-conflict"
+      ]
+    },
+    {
+      "id": "candidate-india-107th-amendment-commencement-date-001",
+      "claim": "The provisions of India's Constitution (One Hundred and Seventh Amendment) Act, 2026 came into force on December 10, 2026.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "The Gazette of India Extraordinary – S.O. 6787(E)",
+          "url": "https://egazette.gov.in/WriteReadData/2026/278700.pdf",
+          "domain": "egazette.gov.in",
+          "captured_at": "2026-12-27T21:03:16Z",
+          "passages": [
+            "New Delhi, the 12th December, 2026",
+            "the Central Government hereby appoints the 12th day of December, 2026 as the date on which the provisions of the said Act shall come into force."
+          ],
+          "snapshot_sha256": "551aa070cc213443745712ee2b70f1df344e12f0359ec9fd7fac2876af604252",
+          "snapshot_path": "evaluation/source_snapshots/candidate-india-107th-amendment-commencement-date-001/S1.bin"
+        },
+        {
+          "source_id": "S2",
+          "title": "PIB – Delimitation and Women Reservation: Understanding the Three-Act Legislative Package",
+          "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=161045&id=161045&lang=2&reg=48",
+          "domain": "pib.gov.in",
+          "captured_at": "2026-12-27T20:54:53Z",
+          "passages": [
+            "10 December, 2026 | Ratification by the required one-half of the States, 14 of 28, is completed.",
+            "The President gave assent to all three Bills on 12 December 2026, completing the legislative process."
+          ],
+          "snapshot_sha256": "662eeef904d7befea3e641361e6a638f872d6b82a50fd833cdad3bc0f0aa9de4",
+          "snapshot_path": "evaluation/source_snapshots/candidate-india-107th-amendment-commencement-date-001/S2.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_source_review",
+        "query": "Constitution 107th Amendment Act 2026 commencement notification December 12 2026",
+        "retrieved_at": null,
+        "snapshot_completeness": "Selected exact passages from Gazette notification and PIB explainer; full documents not archived."
+      },
+      "provenance": {
+        "origin": "official_government_source_review",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled adversarial temporal candidate designed to distinguish ratification date from statutory commencement date. Gazette is the controlling commencement notification. Gazette and PIB are official government sources, not independent publishers. Verify underlying Act identity and exact source capture before annotation."
+      },
+      "claim_family": "legislative_timeline",
+      "difficulty_tags": [
+        "ratification-vs-assent-vs-commencement",
+        "gazette-primary-source"
+      ]
+    },
+    {
+      "id": "candidate-india-malaria-exact-count-insufficient-evidence-001",
+      "claim": "The WHO World malaria report 2025 establishes that India had exactly 3,459.3 estimated malaria deaths in 2024.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "World malaria report 2025",
+          "url": "https://cdn.who.int/media/docs/default-source/malaria/world-malaria-reports/world-malaria-report-2025-mobile-app.pdf",
+          "domain": "cdn.who.int",
+          "captured_at": "2026-12-27T20:55:04Z",
+          "passages": [
+            "In 2024, there were 3900 malaria deaths (Table 2.7), with India accounting for 88.7% of all deaths in the region."
+          ],
+          "snapshot_sha256": "0e736f403d1ded8b2b478d08bf959b3abb9c88919bbc4f367302ab4e974c950f",
+          "snapshot_path": "evaluation/source_snapshots/candidate-india-malaria-exact-count-insufficient-evidence-001/S1.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_source_review",
+        "query": "WHO World malaria report 2025 India 2024 estimated malaria cases 73.3 percent South-East Asia",
+        "retrieved_at": null,
+        "snapshot_completeness": "selected regional aggregate and rounded share passage only; no exact India case count captured in this evidence snapshot"
+      },
+      "provenance": {
+        "origin": "evidence_sufficiency_candidate_collection",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled insufficiency candidate. The captured source gives a rounded regional death estimate and a rounded national share, not an exact national count. Multiplying the displayed values yields a derived decimal, not an exact source-grounded count. The full report and underlying data should be checked during formal capture; do not preassign a gold label."
+      },
+      "claim_family": "quantitative_evidence_sufficiency",
+      "difficulty_tags": [
+        "rounded-aggregate",
+        "rounded-share",
+        "derived-precision"
+      ]
+    },
+    {
+      "id": "candidate-kubernetes134-eol-date-001",
+      "claim": "Kubernetes 1.34 reached end of life on October 27, 2026.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "Kubernetes 1.34",
+          "url": "https://kubernetes.io/releases/1.34/",
+          "domain": "kubernetes.io",
+          "captured_at": "2026-12-27T20:55:05Z",
+          "passages": [
+            "This release has reached End Of Life on 2026-10-27.",
+            "End Of Life Date: 2026-10-27."
+          ],
+          "snapshot_sha256": "2b484b9f0575afd56f9633576baed800ce0f2b956cd1fb8c91e23d52cd097343",
+          "snapshot_path": "evaluation/source_snapshots/candidate-kubernetes134-eol-date-001/S1.bin"
+        },
+        {
+          "source_id": "S2",
+          "title": "Kubernetes Releases",
+          "url": "https://kubernetes.io/releases/",
+          "domain": "kubernetes.io",
+          "captured_at": "2026-12-27T20:55:05Z",
+          "passages": [
+            "1.34 | 1.34.13 | 2026-10-27"
+          ],
+          "snapshot_sha256": "31405392fb8d984196a0f585b113d1054fb9145f3414b0050277db956d050275",
+          "snapshot_path": "evaluation/source_snapshots/candidate-kubernetes134-eol-date-001/S2.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_source_review",
+        "query": "Kubernetes 1.34 end of life date",
+        "retrieved_at": null,
+        "snapshot_completeness": "selected exact passages from official release lifecycle pages; not full-page archival capture"
+      },
+      "provenance": {
+        "origin": "official_source_candidate_collection",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled candidate only. Both pages are maintained by the Kubernetes project, so this is not independent corroboration. Verify exact passages and record capture timestamp during formal snapshotting."
+      },
+      "claim_family": "software_lifecycle",
+      "difficulty_tags": [
+        "end-of-life-date",
+        "same-publisher"
+      ]
+    },
+    {
+      "id": "candidate-python315-final-release-date-001",
+      "claim": "Python 3.15.0 was released as a stable release on October 9, 2026.",
+      "split": "development",
+      "evidence_snapshot": [
+        {
+          "source_id": "S1",
+          "title": "Python Release Python 3.15.0",
+          "url": "https://www.python.org/downloads/release/python-3150/",
+          "domain": "www.python.org",
+          "captured_at": "2026-12-27T20:55:06Z",
+          "passages": [
+            "Release date: Oct. 9, 2026",
+            "This is the stable release of Python 3.15.0."
+          ],
+          "snapshot_sha256": "ed4671868846f3fe9456c2fc3c7191657f6478969185be24919e7e351c72a0f5",
+          "snapshot_path": "evaluation/source_snapshots/candidate-python315-final-release-date-001/S1.bin"
+        },
+        {
+          "source_id": "S2",
+          "title": "PEP 790 – Python 3.15 Release Schedule",
+          "url": "https://peps.python.org/pep-0790/",
+          "domain": "peps.python.org",
+          "captured_at": "2026-12-27T20:55:06Z",
+          "passages": [
+            "3.15.0 final: Friday, 2026-10-09"
+          ],
+          "snapshot_sha256": "81b330d9fdd2e083427305460708725c9fb8c9db614d19ec9437ff6256e1526d",
+          "snapshot_path": "evaluation/source_snapshots/candidate-python315-final-release-date-001/S2.bin"
+        }
+      ],
+      "retrieval": {
+        "provider": "manual_official_source_review",
+        "query": "Python 3.15.0 stable release date",
+        "retrieved_at": null,
+        "snapshot_completeness": "selected exact passages from official release page and release schedule; not full-page archival capture"
+      },
+      "provenance": {
+        "origin": "official_source_candidate_collection",
+        "collected_on": "2026-12-28",
+        "notes": "Unlabeled candidate only. Source pages are maintained by the Python project; they are not independent publishers. Verify exact passages and record capture timestamp during formal snapshotting."
+      },
+      "claim_family": "software_release",
+      "difficulty_tags": [
+        "final-vs-prerelease",
+        "same-project-sources"
+      ]
+    }
+  ]
+}

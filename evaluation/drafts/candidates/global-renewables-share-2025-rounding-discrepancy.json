@@ -17,21 +17,25 @@
       "title": "Global electricity generation more than doubled from 2000 to 2025",
       "url": "https://www.eia.gov/TODAYinENERGY/detail.php?id=68525",
       "domain": "www.eia.gov",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:54:50Z",
       "passages": [
         "Renewables made up 19% of the world’s generation mix in 2000 and increased to 34% in 2025, surpassing coal as the largest source of the world’s electricity generation in 2025."
-      ]
+      ],
+      "snapshot_sha256": "5e556d4105f5c9dc8183179711cf14ac928d37b23feeb486697b8e9e6b9b62f7",
+      "snapshot_path": "evaluation/source_snapshots/candidate-global-renewables-share-2025-rounding-discrepancy-001/S1.bin"
     },
     {
       "source_id": "S2",
       "title": "Global Electricity Review 2026",
       "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/",
       "domain": "ember-energy.org",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:54:51Z",
       "passages": [
         "33.8%",
         "Share of renewables in global power generation in 2025 – above a third for the first time, overtaking coal"
-      ]
+      ],
+      "snapshot_sha256": "4f3896c98d812530ecc178719cc0b2f5d0f0c9a43f03b93f6e83e67d25737e23",
+      "snapshot_path": "evaluation/source_snapshots/candidate-global-renewables-share-2025-rounding-discrepancy-001/S2.bin"
     }
   ],
   "retrieval": {

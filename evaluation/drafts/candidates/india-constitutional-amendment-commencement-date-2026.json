@@ -11,22 +11,26 @@
       "title": "The Gazette of India Extraordinary – S.O. 6787(E)",
       "url": "https://egazette.gov.in/WriteReadData/2026/278700.pdf",
       "domain": "egazette.gov.in",
-      "captured_at": null,
+      "captured_at": "2026-12-27T21:03:16Z",
       "passages": [
         "New Delhi, the 12th December, 2026",
         "the Central Government hereby appoints the 12th day of December, 2026 as the date on which the provisions of the said Act shall come into force."
-      ]
+      ],
+      "snapshot_sha256": "551aa070cc213443745712ee2b70f1df344e12f0359ec9fd7fac2876af604252",
+      "snapshot_path": "evaluation/source_snapshots/candidate-india-107th-amendment-commencement-date-001/S1.bin"
     },
     {
       "source_id": "S2",
       "title": "PIB – Delimitation and Women Reservation: Understanding the Three-Act Legislative Package",
       "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=161045&id=161045&lang=2&reg=48",
       "domain": "pib.gov.in",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:54:53Z",
       "passages": [
         "10 December, 2026 | Ratification by the required one-half of the States, 14 of 28, is completed.",
         "The President gave assent to all three Bills on 12 December 2026, completing the legislative process."
-      ]
+      ],
+      "snapshot_sha256": "662eeef904d7befea3e641361e6a638f872d6b82a50fd833cdad3bc0f0aa9de4",
+      "snapshot_path": "evaluation/source_snapshots/candidate-india-107th-amendment-commencement-date-001/S2.bin"
     }
   ],
   "retrieval": {

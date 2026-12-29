@@ -11,21 +11,25 @@
       "title": "Python Release Python 3.15.0",
       "url": "https://www.python.org/downloads/release/python-3150/",
       "domain": "www.python.org",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:55:06Z",
       "passages": [
         "Release date: Oct. 9, 2026",
         "This is the stable release of Python 3.15.0."
-      ]
+      ],
+      "snapshot_sha256": "ed4671868846f3fe9456c2fc3c7191657f6478969185be24919e7e351c72a0f5",
+      "snapshot_path": "evaluation/source_snapshots/candidate-python315-final-release-date-001/S1.bin"
     },
     {
       "source_id": "S2",
       "title": "PEP 790 – Python 3.15 Release Schedule",
       "url": "https://peps.python.org/pep-0790/",
       "domain": "peps.python.org",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:55:06Z",
       "passages": [
         "3.15.0 final: Friday, 2026-10-09"
-      ]
+      ],
+      "snapshot_sha256": "81b330d9fdd2e083427305460708725c9fb8c9db614d19ec9437ff6256e1526d",
+      "snapshot_path": "evaluation/source_snapshots/candidate-python315-final-release-date-001/S2.bin"
     }
   ],
   "retrieval": {

@@ -11,11 +11,13 @@
       "title": "Post Incident Review (PIR) – Azure Storage and dependent services – Failures and unavailability in multiple regions",
       "url": "https://azure.status.microsoft/status/history/?trackingId=YG6T-SK8",
       "domain": "azure.status.microsoft",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:54:44Z",
       "passages": [
         "Between 17:20 UTC on 13 December and 11:55 UTC on 14 December 2026, a subset of Azure Storage infrastructure across multiple Azure public cloud regions experienced failures that made some storage resources unavailable.",
         "Although 57 public Azure regions experienced some impact, no more than 10% of Storage nodes in any one region were affected during the incident."
-      ]
+      ],
+      "snapshot_sha256": "6d5aac090dc9c10815b465dbf9f3b34004bb312d441f40c978bbec7309998dec",
+      "snapshot_path": "evaluation/source_snapshots/candidate-azure-storage-incident-2026-12-13-001/S1.bin"
     }
   ],
   "retrieval": {

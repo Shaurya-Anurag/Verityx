@@ -11,21 +11,25 @@
       "title": "Kubernetes 1.34",
       "url": "https://kubernetes.io/releases/1.34/",
       "domain": "kubernetes.io",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:55:05Z",
       "passages": [
         "This release has reached End Of Life on 2026-10-27.",
         "End Of Life Date: 2026-10-27."
-      ]
+      ],
+      "snapshot_sha256": "2b484b9f0575afd56f9633576baed800ce0f2b956cd1fb8c91e23d52cd097343",
+      "snapshot_path": "evaluation/source_snapshots/candidate-kubernetes134-eol-date-001/S1.bin"
     },
     {
       "source_id": "S2",
       "title": "Kubernetes Releases",
       "url": "https://kubernetes.io/releases/",
       "domain": "kubernetes.io",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:55:05Z",
       "passages": [
         "1.34 | 1.34.13 | 2026-10-27"
-      ]
+      ],
+      "snapshot_sha256": "31405392fb8d984196a0f585b113d1054fb9145f3414b0050277db956d050275",
+      "snapshot_path": "evaluation/source_snapshots/candidate-kubernetes134-eol-date-001/S2.bin"
     }
   ],
   "retrieval": {

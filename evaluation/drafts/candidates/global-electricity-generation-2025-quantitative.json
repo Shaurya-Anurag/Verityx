@@ -17,11 +17,13 @@
       "title": "Global electricity generation more than doubled from 2000 to 2025",
       "url": "https://www.eia.gov/TODAYinENERGY/detail.php?id=68525",
       "domain": "www.eia.gov",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:54:50Z",
       "passages": [
         "The world generated 31.8 trillion kilowatthours (kWh) of electricity in 2025, more than double the 15.1 trillion kWh generated in 2000, according to our recently updated International Energy Statistics data.",
         "Data source: U.S. Energy Information Administration, International Energy Statistics"
-      ]
+      ],
+      "snapshot_sha256": "5e556d4105f5c9dc8183179711cf14ac928d37b23feeb486697b8e9e6b9b62f7",
+      "snapshot_path": "evaluation/source_snapshots/candidate-global-electricity-generation-2025-quantitative-001/S1.bin"
     }
   ],
   "retrieval": {

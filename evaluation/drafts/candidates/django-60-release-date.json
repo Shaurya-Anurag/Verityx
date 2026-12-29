@@ -11,22 +11,26 @@
       "title": "Django 6.0 released",
       "url": "https://www.djangoproject.com/weblog/2025/dec/03/django-60-released/",
       "domain": "www.djangoproject.com",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:54:44Z",
       "passages": [
         "The Django team is happy to announce the release of Django 6.0.",
         "Posted by Natalia Bidart on Dec. 3, 2025."
-      ]
+      ],
+      "snapshot_sha256": "fe6ee77cf5fb08c302ccc22d8ef43c0b3d2f68980e614a074bf9afab7b84aec8",
+      "snapshot_path": "evaluation/source_snapshots/candidate-django60-release-date-001/S1.bin"
     },
     {
       "source_id": "S2",
       "title": "Django 6.0 release notes",
       "url": "https://docs.djangoproject.com/en/6.0/releases/6.0/",
       "domain": "docs.djangoproject.com",
-      "captured_at": null,
+      "captured_at": "2026-12-27T20:54:45Z",
       "passages": [
         "December 3, 2025",
         "Welcome to Django 6.0!"
-      ]
+      ],
+      "snapshot_sha256": "9caa40ad0f0f002574b491287a303d9e4fee79903766b79dbb309bbe2b94525e",
+      "snapshot_path": "evaluation/source_snapshots/candidate-django60-release-date-001/S2.bin"
     }
   ],
   "retrieval": {
