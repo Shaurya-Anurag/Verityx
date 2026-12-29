@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-india-107th-amendment-commencement-date-001",
+  "source_id": "S2",
+  "captured_at": "2026-12-27T20:54:53Z",
+  "sha256": "662eeef904d7befea3e641361e6a638f872d6b82a50fd833cdad3bc0f0aa9de4",
+  "snapshot_path": "evaluation/source_snapshots/candidate-india-107th-amendment-commencement-date-001/S2.bin",
+  "final_url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=161045&id=161045&lang=2&reg=48",
+  "http_status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "content_length": 350707,
+  "etag": "XXXXXXXX",
+  "last_modified": null
+}

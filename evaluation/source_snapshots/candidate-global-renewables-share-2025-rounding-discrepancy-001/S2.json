@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-global-renewables-share-2025-rounding-discrepancy-001",
+  "source_id": "S2",
+  "captured_at": "2026-12-27T20:54:51Z",
+  "sha256": "4f3896c98d812530ecc178719cc0b2f5d0f0c9a43f03b93f6e83e67d25737e23",
+  "snapshot_path": "evaluation/source_snapshots/candidate-global-renewables-share-2025-rounding-discrepancy-001/S2.bin",
+  "final_url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/",
+  "http_status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "content_length": 139740,
+  "etag": null,
+  "last_modified": "Sun, 27 Dec 2026 20:14:06 GMT"
+}

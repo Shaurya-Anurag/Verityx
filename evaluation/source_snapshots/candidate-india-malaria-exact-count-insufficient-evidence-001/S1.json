@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-india-malaria-exact-count-insufficient-evidence-001",
+  "source_id": "S1",
+  "captured_at": "2026-12-27T20:55:04Z",
+  "sha256": "0e736f403d1ded8b2b478d08bf959b3abb9c88919bbc4f367302ab4e974c950f",
+  "snapshot_path": "evaluation/source_snapshots/candidate-india-malaria-exact-count-insufficient-evidence-001/S1.bin",
+  "final_url": "https://cdn.who.int/media/docs/default-source/malaria/world-malaria-reports/world-malaria-report-2025-mobile-app.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "content_length": 11890573,
+  "etag": "\"0x8DF08AC00B2292F\"",
+  "last_modified": "Wed, 02 Sep 2026 04:38:14 GMT"
+}

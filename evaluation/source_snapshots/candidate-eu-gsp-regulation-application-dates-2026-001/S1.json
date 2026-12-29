@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-eu-gsp-regulation-application-dates-2026-001",
+  "source_id": "S1",
+  "captured_at": "2026-12-27T20:54:48Z",
+  "sha256": "33a9f6fd20220ce707cb0aebc496be8b9864163999bd01d98023b18c863d1cdd",
+  "snapshot_path": "evaluation/source_snapshots/candidate-eu-gsp-regulation-application-dates-2026-001/S1.bin",
+  "final_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A32026R1395",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "content_length": 1514181,
+  "etag": null,
+  "last_modified": null
+}

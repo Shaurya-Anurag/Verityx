@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-python315-final-release-date-001",
+  "source_id": "S2",
+  "captured_at": "2026-12-27T20:55:06Z",
+  "sha256": "81b330d9fdd2e083427305460708725c9fb8c9db614d19ec9437ff6256e1526d",
+  "snapshot_path": "evaluation/source_snapshots/candidate-python315-final-release-date-001/S2.bin",
+  "final_url": "https://peps.python.org/pep-0790/",
+  "http_status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "content_length": 12685,
+  "etag": "W/\"6b2d20d1-318d\"",
+  "last_modified": "Thu, 24 Dec 2026 13:40:33 GMT"
+}

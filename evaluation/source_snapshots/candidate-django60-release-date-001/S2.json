@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-django60-release-date-001",
+  "source_id": "S2",
+  "captured_at": "2026-12-27T20:54:45Z",
+  "sha256": "9caa40ad0f0f002574b491287a303d9e4fee79903766b79dbb309bbe2b94525e",
+  "snapshot_path": "evaluation/source_snapshots/candidate-django60-release-date-001/S2.bin",
+  "final_url": "https://docs.djangoproject.com/en/6.0/releases/6.0/",
+  "http_status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "content_length": 105528,
+  "etag": null,
+  "last_modified": null
+}

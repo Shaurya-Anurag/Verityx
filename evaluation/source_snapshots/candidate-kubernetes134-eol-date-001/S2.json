@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-kubernetes134-eol-date-001",
+  "source_id": "S2",
+  "captured_at": "2026-12-27T20:55:05Z",
+  "sha256": "31405392fb8d984196a0f585b113d1054fb9145f3414b0050277db956d050275",
+  "snapshot_path": "evaluation/source_snapshots/candidate-kubernetes134-eol-date-001/S2.bin",
+  "final_url": "https://kubernetes.io/releases/",
+  "http_status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "content_length": 53590,
+  "etag": "W/\"faebc7c62342360d43f20ebb368a6b01-ssl\"",
+  "last_modified": null
+}

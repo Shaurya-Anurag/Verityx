@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-azure-storage-incident-2026-12-13-001",
+  "source_id": "S1",
+  "captured_at": "2026-12-27T20:54:44Z",
+  "sha256": "6d5aac090dc9c10815b465dbf9f3b34004bb312d441f40c978bbec7309998dec",
+  "snapshot_path": "evaluation/source_snapshots/candidate-azure-storage-incident-2026-12-13-001/S1.bin",
+  "final_url": "https://azure.status.microsoft/status/history/?trackingId=YG6T-SK8",
+  "http_status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "content_length": 73601,
+  "etag": null,
+  "last_modified": null
+}

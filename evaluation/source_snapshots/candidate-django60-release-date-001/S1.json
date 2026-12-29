@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-django60-release-date-001",
+  "source_id": "S1",
+  "captured_at": "2026-12-27T20:54:44Z",
+  "sha256": "fe6ee77cf5fb08c302ccc22d8ef43c0b3d2f68980e614a074bf9afab7b84aec8",
+  "snapshot_path": "evaluation/source_snapshots/candidate-django60-release-date-001/S1.bin",
+  "final_url": "https://www.djangoproject.com/weblog/2025/dec/03/django-60-released/",
+  "http_status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "content_length": 53538,
+  "etag": null,
+  "last_modified": null
+}

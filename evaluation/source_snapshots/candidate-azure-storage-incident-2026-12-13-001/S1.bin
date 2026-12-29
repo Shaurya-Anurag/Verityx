@@ -1,0 +1,1192 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Azure status history | Microsoft Azure</title>
+    <meta name="description" content="Check the status history of Microsoft Azure services here." />
+    <meta name="IsUsingStatusV2" />
+    <meta name="RegionalSiteName" />
+        <link href="/images/icon/favicon.ico" rel="icon" type="image/x-icon">
+        <link href="/Content/bootstrap.min.css" rel="stylesheet">
+
+
+    <script src="/Scripts/jquery-3.6.0.min.js"></script>
+
+        <link href="/Content/bootstrap.min.css" rel="stylesheet">
+<link href="/Content/Site.css?v=1.1.239.0" rel="stylesheet" type="text/css"></link>        <script async src="/scripts/bootstrap.bundle.min.js"></script>
+</head>
+<body id="top">
+        <div class="header-container">
+
+
+
+<header id="azure-header" class="azure-header">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-black navbar-alignment py-0">
+        <div class="navbar-brand col-3 py-0">
+            <a href="https://azure.microsoft.com/" class="msazure-title" title="Microsoft Azure" aria-label="Microsoft Azure" width="30" height="30" alt="" data-event="global-navigation-header-clicked-msazurelogo">
+                <svg style="display:none; visibility:hidden;">
+                                <defs><symbol id="svg-msazure-logo" viewBox="0 0 72 72">
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M0 34.219H34.219V0H0V34.219Z" transform="translate(0.00499725 0.00601196)" fill="#F25022"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M0 34.219H34.219V0H0V34.219Z" transform="translate(37.779)" fill="#7FBA00"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M0 34.219H34.219V0H0V34.219Z" transform="translate(0 37.779)" fill="#00A4EF"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M0 34.219H34.219V0H0V34.219Z" transform="translate(37.779 37.779)" fill="#FFB900"/>
+</symbol>
+</defs>
+                            </svg><svg aria-hidden="true" role="presentation">
+                                <use xlink:href="#svg-msazure-logo"></use>
+                            </svg>  <h1 class="msazure-text">Microsoft Azure</h1>
+            </a>
+        </div>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse py-0" id="navbarSupportedContent">
+            <div class="navbar-brand col-md-5 py-0"></div>
+            <div class="navbar-brand col-md-4 float-md-right py-0">
+                <div class="navbar-brand col-md-3 float-md-right py-0">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="btn-navbar" href="https://azure.microsoft.com/account" title="My account" data-event="global-navigation-header-clicked-myaccountlink" style="min-width:100px;">My account <span class="sr-only">(current)</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn-navbar" href="https://portal.azure.com/">Portal</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>        </div>
+
+    <main class="main-body-adjustment" data-tag-area="content" id="main" data-tag-group="body" tabindex="-1">
+        
+
+
+
+
+
+
+<a href="#history-section" class="skip-to-main-content-link">Skip to Main Content</a>
+
+<div class="banner-section">
+    <div class="row col">
+        <span class="padding-left-right-15-impt">
+            <ul class="breadcrumbs">
+            <li itemscope itemtype="https://schema.org/breadcrumb">
+                <a data-event="global-navigation-body-clicked-breadcrumb" href="/en-us/status/" itemprop="url">
+                    <span itemprop="title">Status</span>
+                </a>
+            </li>
+            <li itemscope itemtype="https://schema.org/breadcrumb">
+                <span itemprop="title">History</span>
+            </li>
+</ul>
+
+        </span>
+    </div>
+    <div class="row col">
+        <h1 class="padding-left-right-15-impt">Azure status history</h1>
+    </div>
+    <div class="row col font-11 history-banner-text">
+        <span class="padding-left-right-15-impt">This page contains Post Incident Reviews (PIRs) of previous service issues, each retained for 5 years. 
+	From November 20, 2019, this included PIRs for all issues about which we communicated publicly. 
+	From June 1, 2022, this includes PIRs for broad issues as described in our <a href="https://docs.microsoft.com/en-us/azure/service-health/azure-status-overview" target="_blank">documentation</a>.</span>
+    </div>
+</div>
+<section id="history-section" class="history-section" aria-label="Service status history">
+    <div id="history-results-container">
+        
+
+
+        <div class="row col-12 margin-top-bottom-40 month-title-container">
+            <h2>December 2026</h2>
+        </div>
+        <div class="month-incident-container-wrapper">
+            <div class="month-incident-container">
+                    <div class="row">
+                        <h2 class="col-sm-1 incident-history-day">
+                            13
+                        </h2>
+                        <div class="col-sm-11 incident-history-item">
+                            <button class="row incident-history-header" type="button" data-toggle="collapse" data-target="#incident-history-collapse-YG6T-SK8" aria-expanded="false" aria-controls="incident-history-collapse-YG6T-SK8">
+                                <span class="hide-text">12/13/2026</span>
+                                <div class="col-md-8 incident-history-title">
+                                    Post Incident Review (PIR) – Azure Storage and dependent services – Failures and unavailability in multiple regions 
+                                </div>
+                                <div class="col-md-3 incident-history-tracking-id">
+                                    Tracking ID: YG6T-SK8
+                                </div>
+                                <div class="col-md-1 incident-history-chevron">
+                                    <span class="chevron-down"><svg style="display:none; visibility:hidden;">
+                                <defs><symbol id="svg-chevron-down" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/>
+</symbol></defs>
+                            </svg><svg aria-hidden="true" role="presentation">
+                                <use xlink:href="#svg-chevron-down"></use>
+                            </svg></span>
+                                    <span class="chevron-up"><svg style="display:none; visibility:hidden;">
+                                <defs><symbol id="svg-chevron-up" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z"/>
+</symbol></defs>
+                            </svg><svg aria-hidden="true" role="presentation">
+                                <use xlink:href="#svg-chevron-up"></use>
+                            </svg></span>
+                                </div>
+                            </button>
+                            <div class="row">
+                                <div class="collapse incident-history-collapse" id="incident-history-collapse-YG6T-SK8">
+                                    <div class="card-body">
+                                        <p><strong>What happened?</strong></p><p>Between 17:20 UTC on 13 December and 11:55 UTC on 14 December 2026, a subset of Azure Storage infrastructure across multiple Azure public cloud regions experienced failures that made some storage resources unavailable. Customers whose data was served by the affected servers may have seen failed storage operations, increased latency, or intermittent availability. By 04:30 UTC on 14 December, more than 99.9% of affected data access was restored, and the remaining storage resources were restored by 11:55 UTC on 14 December. Customer data durability was not at risk. The incident affected access to data, and requests retried after recovery completed successfully.</p><p>Impact was highly individualized as it varied significantly by service, region, and resource. While some customers saw little to no impact, other customers had access to critical storage resources impacted. Although 57 public Azure regions experienced some impact, no more than 10% of Storage nodes in any one region were affected during the incident. Services dependent on affected Storage services included:</p><ul><li><strong>Azure Storage: </strong>Between 17:20 UTC on 13 December and 11:55 UTC on 14 December 2026, customers using affected clusters may have experienced failed storage operations, increased latency, or intermittent unavailability. One or more clusters were affected in each of the following regions: Australia Central, Australia Central 2, Australia East, Australia Southeast, Austria East, Brazil South, Brazil Southeast, Belgium Central, Canada Central, Canada East, Central India, Central US, Chile Central, Denmark East, East Asia, East US, East US 2, France Central, France South, Germany North, Germany West Central, Indonesia Central, Italy North, Japan East, Japan West, Korea Central, Korea South, Mexico Central, New Zealand North, North Central US, North Europe, Norway East, Norway West, Poland Central, Qatar Central, South Africa North, South Africa West, South Central US, South India, Southeast Asia, Spain Central, Sweden Central, Sweden South, Switzerland North, Switzerland West, Taiwan North, UAE Central, UAE North, UK South, UK West, West Central US, West Europe, West India, West US, West US 2, West US 3, Jio India Central, Jio India West. Note that Premium Disk V2 and Ultra Disks were not impacted.</li><li><strong>Azure AI Search: </strong>Between approximately 18:00 UTC on 13 December and 05:00 UTC on 14 December 2026, customers dependent on affected clusters experienced data plane and/or control plane failures. A subset of the service was impacted in the following regions: Australia East, Brazil South, Canada Central, Central India, Central US, East Asia, East US, East US 2, Italy North, Korea Central, New Zealand North, North Central US, North Europe, Southeast Asia, South Central US, Sweden Central, Switzerland North, UAE North, UK South, West Central US, West Europe, West US, West US 2, West US 3.</li><li><strong>Azure App Service: </strong>Between 17:45 UTC on 13 December and 04:30 UTC on 14 December 2026, some customers with apps on affected App Service scale units were impacted in the following regions: Canada Central, Central US, East US, East US 2, North Central US, North Europe, UK South, West Europe, West India, West US, West US 2. Impacted customers may have experienced data plane site availability failures, with most regions recovering by 02:45 UTC on 14 December.</li><li><strong>Azure Application Insights / Log Analytics: </strong>Between 18:16 UTC on 13 December and 19:44 UTC on 14 December 2026, some customers experienced data latency, which may have resulted in missed or delayed alerts. This issue impacted a subset of the service in the following regions: Israel Central, Italy North, Switzerland West, West US.</li><li><strong>Azure Backup:</strong> Between 18:15 UTC on 13 December and 04:00 UTC on 14 December 2026, customers using Azure Backup may have experienced failures or delays in backup and restore jobs for Azure VMs, SQL Server and SAP HANA in Azure VMs, and Azure Files. Management operations may also have failed or been delayed, including configuring or modifying protection, registering containers, checking job status, and Azure Resource Manager calls to Recovery Services vaults. Customer-initiated operations that failed may have needed to be retried. A subset of the service was impacted in the following regions: Australia Central 2, Central India, East US, Germany West Central, Israel Central, North Central US, North Europe, South Central US, West Central US, West Europe, West US, West US 2.</li><li><strong>Azure Container Registry: </strong>Between 18:00 UTC on 13 December and 00:55 UTC on 14 December 2026, some requests failed across the following regions: Israel Central, North Europe, South Central US 2, Switzerland North, West Central US, West Europe, West US, West US 2. Automatic failover moved data plane traffic away from affected regions.</li><li><strong>Azure Cosmos DB: </strong>Between 18:00 UTC on 13 December and 01:25 UTC on 14 December 2026, some customers in the Central US region experienced disruption to data plane operations, including higher latency or timeouts on reads while the write region continued to serve requests. A subset of accounts with Analytical Storage enabled also experienced failed requests. We moved affected resources away from the impacted storage, and affected Analytical Storage accounts recovered as Storage recovered.</li><li><strong>Azure Data Explorer:</strong> Between 17:20 UTC on 13 December and approximately 03:19 UTC on 14 December 2026, some customers experienced data plane impact - specifically, query and data ingestion failures - affecting subsets of the service in the following regions: Australia Central, Australia East, Brazil South, Canada Central, Canada East, Central India, Central US, East Asia, East US, East US 2, France Central, Germany West Central, Israel Central, Italy North, Korea Central, North Central US, North Europe, Poland Central, South Africa North, South Central US, South India, Southeast Asia, Spain Central, Switzerland West, UK South, UK West, West Central US, West Europe, West US, West US 2, West US 3.</li><li><strong>Azure Database for PostgreSQL flexible server:</strong> Between 17:20 UTC on 13 December and 07:19 UTC on 14 December 2026, a subset of customers using Azure Database for PostgreSQL – Flexible Server experienced connection failures, server unavailability, or stalled queries due to an underlying Azure Storage failure. Most servers recovered automatically once Storage was mitigated at 04:30 UTC, the remaining servers were recovered by engineering by 07:19 UTC. A subset of the service was impacted in the following regions: Australia Central, Australia East, Brazil South, Canada Central, Central India, Central US, East Asia, East US, East US 2, Germany West Central, Italy North, Jio India Central, Jio India West, Korea Central, New Zealand North, North Central US, North Europe, Norway East, South Africa North, South Central US, South India, Southeast Asia, Sweden Central, Switzerland North, Taiwan North, UAE North, UK South, West Central US, West Europe, West US, West US 2, West US 3.</li><li><strong>Azure Databricks: </strong>Between approximately 18:00 UTC on 13 December and 01:04 UTC on 14 December 2026, some customers experienced disruptions due to dependencies on affected Storage services. Affected customers may have experienced errors, timeouts, or failures when running jobs, creating or updating Declarative Pipelines, accessing or querying Data Lineage, starting serverless workloads, and allocating compute clusters. A subset of the service was impacted in the following regions: Australia Central, Australia Central 2, Australia East, Australia Southeast, Brazil South, Canada Central, Canada East, Central India, Central US, Chile Central, East Asia, East US, East US 2, France Central, Germany West Central, Italy North, Japan East, Japan West, Jio India West, Korea Central, Korea South, Malaysia West, Mexico Central, North Central US, North Europe, Norway East, Qatar Central, Saudi Arabia East, South Africa North, South Africa West, South Central US, South India, Southeast Asia, Sweden Central, Switzerland North, Switzerland West, UAE North, UK South, UK West, West Central US, West Europe, West India, West US, West US 2, West US 3.</li><li><strong>Azure Event Hubs / Service Bus: </strong>Between 18:00 UTC on 13 December and 03:40 UTC on 14 December 2026, customers using affected Event Hubs resources experienced timeouts and internal server errors on runtime operations. Resources were degraded rather than fully unavailable, across the Standard, Premium and Dedicated tiers. A subset of the service was impacted in the following regions: Australia Central 2, Canada East, Central US, East US, East US 2, Italy North, North Central US, North Europe, South Central US, Southeast US, Southeast US 5, Switzerland North, Switzerland West, West Central US, West Europe, West US, West US 2.</li><li><strong>Azure Health Data Services: </strong>Between 17:50 UTC on 13 December and 01:03 UTC on 14 December 2026, customers using the Azure Health Data Services FHIR service in one or more of the following regions – Central India, East US, East US 2, North Europe, Switzerland North, UK South, West Europe – may have experienced request timeouts (HTTP 408), throttling (HTTP 429) and/or service unavailability (HTTP 503), with some FHIR requests failing to process. A subset of FHIR services was fully unavailable for several hours. Some customers may also have seen failures when provisioning or updating FHIR services. The FHIR service stores its data in Azure SQL databases that depended on the impacted Azure Storage infrastructure.</li><li><strong>Azure IoT Hub: </strong>Between 19:45 UTC on 13 December and 00:15 UTC on 14 December 2026, devices connected to affected IoT Hubs in the West US region received intermittent HTTP 503 errors when sending telemetry, and messages routed to customer endpoints were affected in the same way. Approximately 1-5% of operations failed, with higher failure rates on the most affected hubs. The service recovered as Storage and its Event Hubs dependency recovered.</li><li><strong>Azure Key Vault:</strong> Between 17:22 UTC on 13 December and 04:29 UTC on 14 December 2026, some customers in multiple regions experienced failed Key Vault requests. Impact varied by region and could vary between vaults or between objects within a vault, depending on which Storage servers served the data. A subset of the service was impacted in the following regions: Australia Central 2, Australia East, Australia Southeast, Brazil South, Canada Central, Canada East, Central India, Central US, East Asia, East US, East US 2, France Central, Germany North, Germany West Central, Israel Central, Italy North, Japan East, Japan West, Korea Central, North Central US, North Europe, Norway East, Norway West, Qatar Central, South Africa North, Southeast Asia, South India, Sweden Central, Switzerland North, UAE North, UK South, West Central US, West Europe, West India, West US, West US 2, West US 3.</li><li><strong>Azure Kubernetes Service: </strong>Between approximately 19:30 UTC on 13 December and 01:00 UTC on 14 December 2026, some customers in the New Zealand North region experienced unavailable worker nodes that used managed operating system disks. The control plane was not affected, and the nodes recovered as Storage recovered.</li><li><strong>Azure Logic Apps: </strong>Between approximately 18:00 UTC on 13 December and 02:15 UTC on 14 December, some customers experienced disruptions due to dependencies on affected Storage services. A subset of the service was impacted in the following regions: Australia Southeast, East US, East US 2, Korea Central, North Central US, West Central US, West Europe, West US. In North Central US, some management operations failed. In West Europe, customers primarily saw 503 errors in the front end. In Australia Southeast, some connector triggers and actions failed. In West US, customers experienced failures in both the management and execution planes, and jobs were delayed by up to 67 seconds.</li><li><strong>Azure Monitor / Azure Log Analytics:</strong> Customers experienced interruptions to Log Analytics data processing between 18:16 UTC on 13 December and 19:44 UTC on 14 December, affecting a subset of the service in the following regions at different times: Israel Central, Italy North, Switzerland West, and West US. We replayed affected Log Analytics data and confirmed no data loss in the reported scope.</li><li><strong>Azure SQL Database / SQL Managed Instance:</strong> Between 17:20 UTC on 13 December and 11:55 UTC on 14 December 2026, some customers experienced disruption to data plane operations. A subset of the service was impacted in the following regions: Australia Central, Australia Central 2, Australia East, Australia Southeast, Brazil South, Canada Central, Canada East, Central India, Central US, East Asia, East US, East US 2, France Central, France South, Germany North, Germany West Central, India South, India West, Israel Central, Italy North, Japan East, Japan West, Korea Central, Korea South, New Zealand North, North Central US, North Europe, Norway East, Poland Central, Qatar Central, South Africa North, South Central US, Southeast Asia, Spain Central, Sweden Central, Switzerland North, Switzerland West, UAE North, UK South, UK West, West Central US, West Europe, West India, West US, West US 2, West US 3. The service recovered as Storage recovered without additional mitigation.</li><li><strong>Azure Synapse Analytics:</strong> Between 17:20 UTC on 13 December and 04:30 UTC on 14 December 2026, customers using dedicated or serverless SQL pools in Azure Synapse Analytics may have experienced intermittent connectivity issues, increased query latency, query timeouts or failures. Data ingestion and dependent pipelines may have been delayed or failed. Some customers also experienced delays or failures when resuming or scaling dedicated SQL pools. Customer data durability was not at risk. A subset of the service was impacted in the following regions: Australia East, Australia Southeast, Brazil South, Canada Central, Canada East, Central India, Central US, East Asia, East US, East US 2, France Central, Germany West Central, Japan East, Japan West, Korea Central, Malaysia West, North Central US, North Europe, Norway East, Qatar Central, South Africa North, South Central US, South India, Southeast Asia, Sweden Central, Switzerland North, UAE North, UK South, UK West, West Central US, West Europe, West US, West US 2, West US 3.</li><li><strong>Azure Virtual Machines (VMs) / Virtual Machine Scale Sets (VMSS): </strong>Between 17:20 UTC on 13 December and 04:30 UTC on 14 December 2026, some VM/VMSS resources were impacted as one or more of their disks became unavailable, as a result of dependencies on underlying storage services. This affected a subset of VMs in the following regions: Australia Central, Australia Central 2, Australia East, Australia Southeast, Austria East, Belgium Central, Brazil South, Brazil Southeast, Canada Central, Canada East, Central India, Central US, Denmark East, East Asia, East US, East US 2, France Central, Germany North, Germany West Central, Indonesia Central, Israel Central, Italy North, Japan East, Japan West, Jio India Central, Jio India West, Korea Central, Korea South, Malaysia West, New Zealand North, North Central US, North Europe, Norway East, Norway West, Poland Central, Qatar Central, South Africa North, South Central US, South Central US 2, South India, Southeast Asia, Southeast US, Southeast US 3, Spain Central, Sweden Central, Switzerland North, Switzerland West, Taiwan North, UAE Central, UAE North, UK South, UK West, West Central US, West Europe, West India, West US, West US 2, West US 3.</li></ul><p><strong>What went wrong and why?</strong></p><p>The failures originated in the host management service (Host Agent), a component that runs on each server and manages its health. We identified a latent software defect that has been in the service since it was first created, this caused it to stop unexpectedly on a subset of servers. As a safety measure to protect customer data, the platform is designed to take the server offline when this service stops unexpectedly, until the server can be verified as healthy. As a result, the affected servers stopped serving storage requests until the host management service was reset. Our analysis determined that the defect was triggered by one of our internal, authorized security scans. Comprehensive security scanning is part of our proactive work to protect customers by finding and addressing potential vulnerabilities in our platform.</p><p>At the time of the incident, this authorized security scan was treated as an operational security assessment, not a software deployment. As these scans do not modify the underlying infrastructure, they were not subject to the same ‘safe deployment practices’ that we apply to software deployments. We have since extended these progressive rollout safeguards to all security scans, including future executions of this scan. These will begin with a limited scope and expand progressively, including across Availability Zones and regions.</p><p>This scan ended at approximately 18:25 UTC on 13 December, but left the host management service in an unstable state, which led a subset of servers to an eventual crash. Impact after that time reflects the time needed to recover servers that had already been affected, not further activity from the scan. We found no evidence of malicious activity or unauthorized access. As a precaution during the incident, we also paused deployment activities on the platform worldwide.</p><p><strong>How did we respond?</strong></p><p><span>The service on each affected server had to be reset before the server could safely return to service. We validated a recovery procedure on a small number of servers, confirmed that these servers returned to health and ran for a sustained period without recurrence, and then recovered servers in controlled batches. These safeguards helped ensure that additional copies of customer data were not taken offline during recovery. Scaling recovery took longer than we would like. The procedure was new, so we adapted our automation to run it safely.</span></p><ul><li>17:20 UTC on 13 December 2026 – Customer impact began, with storage node failures and data unavailability affecting a subset of storage infrastructure across multiple Azure regions.</li><li>17:25 UTC on 13 December 2026 – Our automated monitoring raised the first storage alert.</li><li>17:31 UTC on 13 December 2026 – Monitoring paged our on-call storage engineers, who acknowledged within two minutes and began investigating.</li><li>17:53 UTC on 13 December 2026 – Additional storage engineering teams engaged, as alerts fired across multiple storage scale units.</li><li>18:43 UTC on 13 December 2026 – We began pausing deployment activity, starting with storage deployments in all regions.</li><li>19:15 UTC on 13 December 2026 – We identified a suspected failure mechanism involving the server Host Agent.</li><li>19:20 UTC on 13 December 2026 – Deployment activity was paused across our standard deployment systems.</li><li>20:11 UTC on 13 December 2026 – We validated a recovery procedure on multiple affected servers. The procedure cleared the agent's internal state, restarted the agent, and reset server health without requiring a full reboot. Recovered servers remained healthy during subsequent monitoring. Following this validation, we expanded recovery efforts using manual and automated approaches.</li><li>22:13 UTC on 13 December 2026 – We began applying the validated recovery procedure to affected storage clusters manually, while challenges with recovery tooling and permissions delayed automating it.</li><li>23:46 UTC on 13 December 2026 – Approximately one third of affected storage nodes had recovered, most of them through our automated repair systems. We began applying the validated recovery procedure at scale through automation, recovering affected storage clusters in parallel. This resulted in substantial improvements in storage availability and the recovery of dependent Azure services, including virtual machines and database services. The majority of the remaining storage scale units were mitigated during this automated rollout.</li><li>02:28 UTC on 14 December 2026 – We had restored approximately 97.8% of the affected storage nodes through automated recovery. We continued working to address a limitation in the recovery process to enable further restoration.</li><li>04:30 UTC on 14 December 2026 – More than 99.9% of the storage data that had become unavailable was accessible again, approximately 99% of affected storage nodes had recovered, and virtual machine availability had returned to near-normal levels.</li><li>04:49 UTC on 14 December 2026 – We began deploying additional mitigation across affected storage infrastructure to prevent further failures of this kind.</li><li>05:47 UTC on 14 December 2026 – The deployment was largely complete, by which time new failures had returned to normal levels.</li><li>11:55 UTC on 14 December 2026 – 100% of impacted storage was available, and all customer impact was mitigated.</li></ul><p>Our security assurance and compliance scanning continues to operate normally, and this incident has not reduced the security protections in place for our platform.</p><p><strong>How are we making incidents like this less likely or less impactful?</strong></p><ul><li>The security scan that triggered this defect has stopped, so the conditions that led to this incident are no longer present. (Completed)</li><li>New security scans, including future runs of this one, will be rolled out progressively starting with a limited scope and consistent with our safe deployment practices. (Completed)</li><li>We have enhanced our tooling automation capabilities to help ensure safe and more rapid recovery for broader cloud impacting scenarios like in this instance. (Completed)</li><li>We are rolling out configuration changes to make the system more resilient while waiting for the more permanent fix to roll out. (Estimated completion: January 2027)</li><li>In the longer term, we are deploying the permanent fix to the host management service following safe deployment practices. (Estimated completion: April 2027)</li></ul><p><strong>How can we make our incident communications more useful?</strong></p><p>You can rate this PIR and provide any feedback using our quick 3-question survey: <a href="https://aka.ms/AzPIR/YG6T-SK8" class="wa-link-status">https://aka.ms/AzPIR/YG6T-SK8</a></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    <input type="hidden" class="wa-historyResult-count" value="1" />
+    <div class="history-directlink-back"><a href="/en-us/status/history/">< View full status history</a></div>
+
+    </div>
+
+    <div class="row col pagination-container">
+        <nav aria-label="Pagination navigation">
+            <div class="wa-pagination" data-control="pagination" data-prev="Previous page" data-next="Next page" data-gotopage="Go to page" data-currentpage="Current page, page"></div>
+        </nav>
+    </div>
+
+    <div id="history-error-message" class="hide row col margin-top-36" aria-hidden="true">
+        <h5>Sorry for the inconvenience, but something went wrong.  Please try refreshing the page.</h5>
+    </div>
+</section>
+
+
+
+
+    </main>
+
+<script type="text/javascript">/* global jQuery */
+
+(function ($, document) {
+    'use strict';
+
+    $(function () {
+        var $cultures = $('footer #dropdown-languages select');
+
+        /**
+         * Redirect the current page with selected lang-locale
+         */
+        function updateCulture() {
+            var locale = '/' + $(this).val() + '/';
+            var pathname = document.location.pathname;
+            if (pathname.startsWith('/status')) {
+                document.location.replace(locale + pathname.substring(1));
+            } else {
+                document.location = document.location.pathname.replace(/^\/[a-z]{2}-[a-z]{2}\//, locale); // eslint-disable-line
+            }
+        }
+
+        $cultures.on('change', updateCulture);
+    });
+})(jQuery, window.document);
+</script>
+<footer class="section-footer" data-tag-area="footer" data-tag-group="footer">
+
+<div class="row footer-content">
+    <div class="col-md-2">
+        <div class="footer-hello">Hello from Seattle.</div>
+    </div>
+    <div class="col-md-2">
+        <div id="dropdown-languages">
+            <select title="Language" aria-label="Language" data-dropdown-event="global-footer-dropdownmenu-changed-language" data-dropdown-property="CommonLanguageDropdownValue">
+                        <option value="en-us" selected="selected">English (US)</option>
+                        <option value="cs-cz">Čeština</option>
+                        <option value="da-dk">Dansk</option>
+                        <option value="de-de">Deutsch</option>
+                        <option value="en-gb">English (UK)</option>
+                        <option value="es-es">Espa&#241;ol</option>
+                        <option value="fr-fr">Fran&#231;ais</option>
+                        <option value="id-id"></option>
+                        <option value="it-it">Italiano</option>
+                        <option value="hu-hu">Magyar</option>
+                        <option value="nb-no">Norsk</option>
+                        <option value="nl-nl">Nederlands</option>
+                        <option value="pl-pl">Polski</option>
+                        <option value="pt-br">Portugu&#234;s (Brasil)</option>
+                        <option value="pt-pt">Portugu&#234;s</option>
+                        <option value="sv-se">Svenska</option>
+                        <option value="tr-tr">T&#252;rk&#231;e</option>
+                        <option value="ru-ru">русский</option>
+                        <option value="ja-jp">日本語</option>
+                        <option value="ko-kr">한국어</option>
+                        <option value="zh-cn">中文(简体)</option>
+                        <option value="zh-tw">中文(繁體)</option>
+            </select>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="col-md-12 row linklist linklist-legal en-us">
+            <div class="col hidelanguageelement"><a href="https://www.microsoft.com/de-de/rechtliche-hinweise/nutzungsbedingungen">Nutzungsbedingungen</a></div>
+            <div class="col hidelanguageelement"><a href="https://www.microsoft.com/de-de/rechtliche-hinweise/impressum">Impressum</a></div>
+            <div class="col hidelanguageelement"><a href="https://go.microsoft.com/fwlink/?linkid=2121428">Accessibilité</a></div>
+            <div class="col hidelanguageelement"><a href="https://www.microsoft.com/it-it/accessibility/declarations">Accessibilità</a></div>
+            <div class="col"><a href="https://feedback.azure.com/forums/919477-azure-service-health">Feedback</a></div>
+            <div class="col"><a href="https://www.microsoft.com/en-us/legal/intellectualproperty/Trademarks/">Trademarks</a></div>
+            <div class="col"><a href="https://go.microsoft.com/fwlink/?LinkId=248681&clcid=0x409"><span class="privacy-link">Privacy &amp; Cookies</span></a></div>
+            <div class="col"><a href="https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/default">Terms of use</a></div>
+            <div class="col"><a href="https://go.microsoft.com/fwlink/?linkid=2259814">Consumer Health Privacy</a></div>
+        </div>
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-2">
+        <div class="footer-copyright padding-left-right-15-impt">
+            <a href="https://www.microsoft.com" aria-label="Microsoft logo" class="logo-microsoft"><svg style="display:none; visibility:hidden;">
+                                <defs><symbol id="svg-microsoft" viewBox="0 0 244.052 47.146">
+    <path d="M48.019,4.991v43.2h-7.5V14.33H40.4L26.99,48.191H22.02L8.283,14.33h-.09V48.191H1.263V4.991H12.018L24.43,37.015h.18l13.1-32.024Zm6.273,3.284A3.969,3.969,0,0,1,55.6,5.247a4.42,4.42,0,0,1,3.118-1.22,4.359,4.359,0,0,1,3.193,1.25,4.065,4.065,0,0,1,1.266,3,3.909,3.909,0,0,1-1.3,2.982,4.474,4.474,0,0,1-3.164,1.205,4.387,4.387,0,0,1-3.148-1.22A3.944,3.944,0,0,1,54.291,8.275Zm8.043,8.947V48.191h-7.29V17.222ZM84.448,42.889a10.068,10.068,0,0,0,3.584-.753,15.074,15.074,0,0,0,3.615-1.988v6.778a14.6,14.6,0,0,1-3.962,1.506,21.584,21.584,0,0,1-4.865.512A14.733,14.733,0,0,1,67.426,33.58a17.661,17.661,0,0,1,4.369-12.307q4.368-4.835,12.381-4.835a16.926,16.926,0,0,1,4.142.527,13.835,13.835,0,0,1,3.328,1.22v6.989A14.909,14.909,0,0,0,88.2,23.262a9.957,9.957,0,0,0-3.6-.678,9.137,9.137,0,0,0-6.959,2.8,10.548,10.548,0,0,0-2.651,7.561,10.065,10.065,0,0,0,2.546,7.321A9.191,9.191,0,0,0,84.448,42.889ZM112.4,16.71a9.239,9.239,0,0,1,1.567.12,6.544,6.544,0,0,1,1.175.3v7.38a6.363,6.363,0,0,0-1.672-.8,8.282,8.282,0,0,0-2.666-.376,5.659,5.659,0,0,0-4.534,2.259q-1.852,2.259-1.853,6.959V48.191H97.13V17.222h7.291V22.1h.12a8.547,8.547,0,0,1,3.013-3.962A8.173,8.173,0,0,1,112.4,16.71Zm3.136,16.448q0-7.682,4.338-12.171t12.05-4.489q7.26,0,11.343,4.323T147.352,32.5q0,7.532-4.338,11.99T131.2,48.944q-7.2,0-11.432-4.232T115.54,33.158Zm7.592-.241q0,4.851,2.2,7.411a7.843,7.843,0,0,0,6.3,2.56,7.341,7.341,0,0,0,6.055-2.56q2.079-2.561,2.079-7.592,0-5-2.154-7.547a7.48,7.48,0,0,0-6.04-2.545,7.638,7.638,0,0,0-6.221,2.666Q123.131,27.976,123.132,32.917ZM158.2,25.356a3.124,3.124,0,0,0,.994,2.455,17.011,17.011,0,0,0,4.4,2.244,14.908,14.908,0,0,1,6.13,3.932,8.152,8.152,0,0,1,1.762,5.287,8.5,8.5,0,0,1-3.359,7.019q-3.359,2.652-9.083,2.651a21.86,21.86,0,0,1-4.263-.467,18.991,18.991,0,0,1-3.962-1.19v-7.17a17.961,17.961,0,0,0,4.278,2.2,12.533,12.533,0,0,0,4.157.814,7.407,7.407,0,0,0,3.646-.693,2.477,2.477,0,0,0,1.174-2.32,3.221,3.221,0,0,0-1.22-2.546,18.084,18.084,0,0,0-4.625-2.4,14.284,14.284,0,0,1-5.724-3.8,8.314,8.314,0,0,1-1.687-5.363,8.474,8.474,0,0,1,3.329-6.884,13.283,13.283,0,0,1,8.631-2.7,20.89,20.89,0,0,1,3.645.361,16.121,16.121,0,0,1,3.374.934v6.929a15.571,15.571,0,0,0-3.374-1.657,11.257,11.257,0,0,0-3.826-.693,5.577,5.577,0,0,0-3.239.813A2.579,2.579,0,0,0,158.2,25.356Zm16.417,7.8q0-7.682,4.338-12.171T191,16.5q7.26,0,11.343,4.323T206.427,32.5q0,7.532-4.338,11.99t-11.81,4.458q-7.2,0-11.432-4.232T174.614,33.158Zm7.592-.241q0,4.851,2.2,7.411a7.843,7.843,0,0,0,6.3,2.56,7.341,7.341,0,0,0,6.055-2.56q2.079-2.561,2.079-7.592,0-5-2.154-7.547a7.48,7.48,0,0,0-6.04-2.545,7.638,7.638,0,0,0-6.221,2.666Q182.206,27.976,182.206,32.917Zm48.407-9.731H219.755v25h-7.38v-25h-5.182V17.222h5.182V12.914a10.716,10.716,0,0,1,3.178-8A11.146,11.146,0,0,1,223.7,1.8a18.088,18.088,0,0,1,2.35.136,9.322,9.322,0,0,1,1.808.406v6.3a7.546,7.546,0,0,0-1.266-.512,6.581,6.581,0,0,0-2.078-.3,4.4,4.4,0,0,0-3.525,1.431,6.316,6.316,0,0,0-1.235,4.232v3.736h10.858v-6.96l7.321-2.229v9.189h7.381v5.965h-7.381v14.49a6.108,6.108,0,0,0,1.039,4.037,4.148,4.148,0,0,0,3.269,1.175,4.873,4.873,0,0,0,1.522-.3,7.142,7.142,0,0,0,1.552-.723V47.89a8.575,8.575,0,0,1-2.3.723,15.726,15.726,0,0,1-3.178.331q-4.61,0-6.914-2.455t-2.3-7.4Z" transform="translate(-1.263 -1.797)" fill="#fff" />
+</symbol>
+</defs>
+                            </svg><svg aria-hidden="true" role="presentation">
+                                <use xlink:href="#svg-microsoft"></use>
+                            </svg></a>
+            <span>&copy; 2026 Microsoft</span>
+        </div>
+    </div>
+</div>
+</footer>
+
+    
+    
+    <script type="text/javascript">(function ($, global) {
+    "use strict";
+
+    global.Core = {};
+
+})(jQuery, window);</script>
+    <script type="text/javascript">(function ($, global) {
+    "use strict";
+
+    global.Acom = global.Acom || {};
+
+})(jQuery, window);
+</script>
+    <script type="text/javascript">(function ($, Acom) {
+    "use strict";
+
+    Acom.Util = {};
+
+})(jQuery, Acom);</script>
+    <script type="text/javascript">/* global jQuery */
+
+/** @requires wacom.js */
+/**
+ * Interface to the endpoint to render razor files
+ *
+ * @class Acom.Util.Render
+ */
+Acom.Util.Render = (function ($) { // eslint-disable-line
+
+    'use strict';
+
+    var renderUrlGalleryVideosIndexResults = '/videoapi/index/',
+        renderUrlBlogPostsItemsResults = '/blogapi/',
+        renderUrlVideoThumbnail = '/en-us/videoapi/videothumbnail/',
+        renderUrlSiteSearchResults = '/searchapi/',
+        renderUrlAzureSiteSearchResults = '/azuresearchapi/',
+        renderUrlAzureFridaySearchResults = '/search/azure-friday/',
+        renderUrlStatushistoryResults = '/statushistoryapi/',
+        //renderUrlStatushistoryResults = 'status/HistoryResults/',
+        renderEventsSearchResults = '/community/eventsresults/',
+        renderMyEstimatesResults = '/pricing/calculator/channel/myestimates/list/',
+
+        CaseStudiesApi = '/casestudiesapi/',
+
+        DocTemplatesApi = '/resources/templatesapi/',
+
+        VideoEventApi = '/campaigns/videoevent/searchapi/',
+
+        SamplesApi = '/resources/samples/samplesapi/',
+
+        IoTSolutionsApi = '/develop/iotsolutionsapi/',
+
+        culture = 'en-us',
+
+        /**
+         * Helper for ajax call
+         * @returns the promise
+         */
+
+        renderAjaxGet = function (renderUrl, renderData) {
+            return $.ajax({
+                url: '/' + culture + renderUrl,
+                type: 'GET',
+                dataType: 'html',
+                data: renderData
+            });
+        },
+
+        renderJson = function (renderUrl, renderData) {
+            return $.ajax({
+                url: '/' + culture + renderUrl,
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(renderData)
+            });
+        };
+
+    return {
+        GalleryVideosIndexResults: function (service, series, pageNumber, sort, tag, success, error) {
+            $.ajax({
+                url: '/' + culture + renderUrlGalleryVideosIndexResults,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    service: service,
+                    series: series,
+                    pageNumber: pageNumber,
+                    sort: sort,
+                    tag: tag
+                },
+                success: success,
+                error: error
+            });
+        },
+        BlogPostsItemsResults: function (pageNumber, endpointAction, slug, success, error) {
+            var data = {
+                pageNumber: pageNumber
+            };
+
+            if (slug) {
+                data.slug = slug;
+            }
+
+            $.ajax({
+                url: '/' + culture + renderUrlBlogPostsItemsResults + endpointAction + '/',
+                type: 'GET',
+                dataType: 'html',
+                data: data,
+                success: success,
+                error: error
+            });
+        },
+        VideoThumbnail: function (videoSlug) {
+            return $.ajax({
+                url: renderUrlVideoThumbnail,
+                type: 'GET',
+                data: {
+                    VideoSlug: videoSlug
+                },
+                dataType: 'html'
+            });
+        },
+        SiteSearchResults: function (searchTerm, pageNumber, isAzure, isMsdn, isForums, success, error) {
+            $.ajax({
+                url: '/' + culture + renderUrlSiteSearchResults,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    query: searchTerm,
+                    page: pageNumber,
+                    azure: isAzure,
+                    msdn: isMsdn,
+                    forums: isForums
+                },
+                success: success,
+                error: error
+            });
+        },
+        AzureSiteSearchResults: function (searchTerm, pageNumber, isAzure, isMsdn, isForums, success, error) {
+            $.ajax({
+                url: '/' + culture + renderUrlAzureSiteSearchResults,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    query: searchTerm,
+                    page: pageNumber,
+                    azure: isAzure,
+                    msdn: isMsdn,
+                    forums: isForums
+                },
+                success: success,
+                error: error
+            });
+        },
+        AzureFridaySearchResults: function (searchTerm, services, pageNumber) {
+            return renderJson(renderUrlAzureFridaySearchResults + '?query=' + encodeURIComponent(searchTerm) + '&page=' + pageNumber,
+                {
+                    services: services
+                });
+        },
+        StatusHistoryResults: function (service, region, startDate, pageNumber, success, error) {
+            const newSHDDomain = 'azure.status.microsoft';
+            const shdRefreshFlagName = 'shdrefreshflag';
+            let searchParams = new URLSearchParams(window.location.search);
+            $.ajax({
+                url: '/' + culture + renderUrlStatushistoryResults,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    serviceSlug: service,
+                    regionSlug: region,
+                    startDate: startDate,
+                    page: pageNumber,
+                    shdrefreshflag: searchParams.get(shdRefreshFlagName) || window.location.host.endsWith(newSHDDomain)
+                },
+                success: success,
+                error: error
+            });
+        },
+
+        Events: function (type, country, service, showAllLanguages, pageNumber) {
+            var data = {
+                eventType: type,
+                country: country,
+                service: service,
+                showAllLanguages: showAllLanguages,
+                page: pageNumber
+            };
+            return renderAjaxGet(renderEventsSearchResults, data);
+        },
+
+        CaseStudies: function (options) {
+            return renderAjaxGet(CaseStudiesApi, options);
+        },
+
+        DocTemplates: function (options) {
+            return renderAjaxGet(DocTemplatesApi, options);
+        },
+
+        Samples: function (term, sortType, service, platform, pageNumber, showPrivate) {
+            var data = {
+                term: term, sortType: sortType, service: service, platform: platform, pageNumber: pageNumber
+            };
+            if (showPrivate) { return renderAjaxGet(SamplesApi + 'private/', data); }
+            return renderAjaxGet(SamplesApi, data);
+        },
+
+        VideoEvent: function (series, term, tag, pageNumber) {
+            var data = {
+                series: series, term: term, tag: tag, pageNumber: pageNumber
+            };
+            return renderAjaxGet(VideoEventApi, data);
+        },
+
+        IoTSolutions: function (device, platform, language) {
+            var data = { device: device, platform: platform, language: language };
+            return renderAjaxGet(IoTSolutionsApi, data);
+        },
+
+        MyEstimates: function () {
+            var data = {};
+            return renderAjaxGet(renderMyEstimatesResults, data);
+        }
+    };
+})(jQuery);
+</script>
+    <script type="text/javascript">(function ($, Core) {
+    "use strict";
+
+    Core.Controls = {};
+
+})(jQuery, Core);</script>
+    <script type="text/javascript">(function ($) {
+
+    "use strict";
+    /**
+     * Creates Pagination
+     * #fires: "paged.pagination"
+     * #subscribed: "page.pagination"
+     */
+
+    Core.Controls.Pagination = function (element) {
+        var pagination  = $("<ul />"),
+
+            // Kep press values for navigation
+            keyControls = typeof element.data("keyboard") === "undefined" ? false : true,
+            prevKey     = 37,
+            nextKey     = 39,
+
+            // Cached pages
+            hideMax     = typeof element.data("hidemax") === "undefined" ? false : true,
+            currentPage = 1,
+            prevPage    = 1,
+            nextPage    = 1,
+            lastPage    = 1,
+            firstPage   = 1,
+
+            // Total number of items paginate over
+            totalItems  = 0,
+
+            // Page size
+            pageSize    = 10,
+
+            // Minimum number of pages to show before introducing ellipses
+            visiblePages = 7,
+
+            // Top offset value of the DOM element to scroll to
+            // Used for calculating scrollTop position after clicking a pagination link
+            paginationMarkerOffsetTop,
+            headerHeight = $('header.azure-header').outerHeight();
+
+        function startPageSelected (e, page) {
+            updateOptions(page);
+        }
+
+        /**
+         * Updates Pagination to the page selected
+         * @param e the triggering event
+         */
+        function pageSelected (e) {
+            e.preventDefault();
+            var that = $(e.currentTarget),
+                page = that.data("page"),
+                marker = $('#pagination-scroll-marker');
+            paginationMarkerOffsetTop = marker.length !== 0 ? marker.offset().top : 0;
+
+            if (!that.hasClass("disabled")) {
+                updateOptions(page);
+            }
+        }
+
+        /**
+         * Updates Pagination with the arrow keys
+         * @param e the triggering event
+         */
+        function pageKeyNavigation (e) {
+            if (e.keyCode === nextKey) {
+                e.preventDefault();
+                pagination.children().last().find("a").trigger("click");
+            } else if (e.keyCode === prevKey) {
+                e.preventDefault();
+                pagination.children().first().find("a").trigger("click");
+            }
+        }
+
+        /**
+         * Updates the Pagination options
+         * @param current the current page
+         */
+        function updateOptions (current) {
+            totalItems      = (element.data("items") === 0) ? element.data("items") : (element.data("items") || totalItems);
+            pageSize        = element.data("pagesize") || pageSize;
+            current         = parseInt(current, 10) || 1;
+
+            currentPage =  current > Math.ceil(totalItems / pageSize) ? 1 : current;
+
+            prevPage        = currentPage - 1;
+            nextPage        = currentPage + 1;
+            lastPage        = Math.ceil(totalItems / pageSize);
+
+            pagePagination();
+        }
+
+        /**
+         * Determines if the page should be shown or replaced with ellipsis.
+         * @param page The page number to evaluate.
+         */
+        function showPage (page) {
+            if (!!paginationMarkerOffsetTop) {
+                $(window).scrollTop(paginationMarkerOffsetTop - headerHeight);
+            } else {
+                $(window).scrollTop(paginationMarkerOffsetTop);
+            }
+
+            return ((page === currentPage) || (page === prevPage) ||
+                    (page === nextPage) || ((page === lastPage) && !hideMax) ||
+                    (page === firstPage) || (lastPage < visiblePages));
+        }
+
+        function GetUpdatedPageQuerystring (pageNumber) {
+            if (pageNumber === 1) {
+                pageNumber = null;
+            }
+
+            return Core.Util.UpdateQueryString(window.location.search, "page", pageNumber);
+        }
+
+        /**
+         * Draws the markup for the pagination.
+         */
+        function pagePagination () {
+            var omitted = false,
+                useSmartHrefs = element.data("smart-href") !== "off",
+                i,
+                prevUrl = useSmartHrefs ? window.location.pathname + GetUpdatedPageQuerystring(currentPage - 1) : "#",
+                nextUrl = useSmartHrefs ? window.location.pathname + GetUpdatedPageQuerystring(currentPage + 1) : "#";
+
+            element.empty();
+            pagination.empty();
+
+            if (lastPage > 1) {
+                var prevAnchor = $('<a>', {
+                            'data-page': prevPage
+                });
+
+                if (currentPage !== 1) {
+                    prevAnchor.attr('href', prevUrl);
+                    // Modification from original Pagination.js to hide next arrow on first page
+                    pagination.append(
+                        $('<li />').append(
+                            prevAnchor.append('<span class="wa-icon-triangleDarkPrev"></span>')
+                        )
+                    );
+                }
+
+                prevAnchor.attr('aria-label', $("[data-control='pagination']").data('prev'));
+
+                for (i = 1; i <= lastPage; i++) {
+                    if (showPage(i)) {
+
+                        var url = useSmartHrefs ? window.location.pathname + GetUpdatedPageQuerystring(i) : "#",
+                            currentAnchor = $('<a>', {
+                                'data-page': i,
+                                'aria-label': $("[data-control='pagination']").data('gotopage') + ' ' + i
+                            });
+
+                        if (currentPage === i) {
+                            currentAnchor.addClass('disabled');
+                            currentAnchor.attr('aria-label', $("[data-control='pagination']").data('currentpage') + ' ' + i);
+                            currentAnchor.attr('aria-current', 'true');
+                        } else {
+                            currentAnchor.attr('href', url);
+                            currentAnchor.attr('aria-current', 'false');
+                        }
+
+                        pagination.append(
+                            $('<li />').append(
+                                currentAnchor.text(i)
+                        ));
+                        omitted = false;
+                    } else {
+                        if (!omitted) {
+                            pagination.append("<li>&hellip;</li>");
+                            omitted = true;
+                        }
+                    }
+                }
+
+                var nextAnchor = $('<a>', {
+                        'data-page': nextPage,
+                        'class': currentPage === lastPage ? 'disabled' : ''
+                    });
+
+                if (currentPage !== lastPage) {
+                    nextAnchor.attr('href', nextUrl);
+                    // Modification from original Pagination.js to hide next arrow on last page
+                    pagination.append(
+                        $('<li />').append(
+                            nextAnchor.append('<span class="wa-icon-triangleDarkNext"></span>')
+                        )
+                    );
+                }
+                nextAnchor.attr('aria-label', $("[data-control='pagination']").data('next'));
+
+                element.append(pagination);
+                element.show();
+            } else {
+                element.hide();
+            }
+
+            element.data({"pagesize": pageSize, "current": currentPage});
+            element.trigger("paged.pagination", [currentPage]);
+        }
+
+        // Pagination Events
+        element.on("click", "a", pageSelected);
+        element.on("page.pagination", startPageSelected);
+
+        if (keyControls) {
+            $(document).keydown(pageKeyNavigation);
+        }
+
+        updateOptions();
+    };
+
+    $(function () {
+        $("[data-control='pagination']").each(function () {
+            new Core.Controls.Pagination($(this));
+        });
+    });
+})(jQuery);
+</script>
+    <script type="text/javascript">(function ($, Core) {
+    "use strict";
+
+    /**
+     * Utility functions used throughout the site for common tasks.
+     *
+     * @class Core.Util
+     */
+    Core.Util = (function () {
+
+        window.isLocalStorageAvailable = undefined;
+
+        return {
+
+            /**
+             * Encodes html attribute string.
+             *
+             * @param value The string to encode.
+             * @return The encoded string.
+             */
+            EncodeAttribute: function (value) {
+                return Core.Util.EncodeHtml(value).replace(/"/g, "&quot;").replace(/'/g, "&apos;").replace(/`/g, "&#96;");
+            },
+            /**
+             * Encodes html string.
+             *
+             * @param value The string to encode.
+             * @return The encoded string.
+             */
+            EncodeHtml: function (value) {
+                if (!value) {
+                    return "";
+                }
+                return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            },
+
+            /**
+             * Encodes string elements.
+             * https://github.com/janl/mustache.js/blob/master/mustache.js#L53
+             *
+             * @param string Value to be encoded.
+             */
+            EscapeHtml: function (string) {
+                var escapeMap = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;",
+                    "/": "&#x2F;"
+                };
+
+                return string.replace(/[&<>"'\/]/g, function (element) {
+                    return escapeMap[element];
+                });
+            },
+
+            /**
+             * Sanitizes a string by making lower-cased and trimmed.
+             *
+             * @param string Value to be sanitized.
+             */
+            SanitizeString: function (string) {
+                return $.trim(string).toLowerCase();
+            },
+
+            /**
+             * Appends to the URL, adding to the history if available,
+             * otherwise refreshing the page.
+             *
+             * @param url Updated url.
+             */
+            SoftLoadUrl: function (state, title, url) {
+                var current = window.location.href.split(window.location.host)[1];
+
+                if (current !== url) {
+                    if (window.history && window.history.pushState) {
+                        window.history.pushState(state, title, url);
+                        return true;
+                    } else {
+                        window.location = url;
+                        return false;
+                    }
+                }
+            },
+
+            /**
+             * Accepts pairs key value pairs of query string params
+             * Soft loads them using SoftLoadUrl
+             *
+             * @param kvPairs pairs of query string params
+             */
+            SoftLoadQueryStringPairs: function (kvPairs) {
+                var qs = Core.Util.GetQueryStringFromPairs(kvPairs);
+                if (qs !== window.location.search) {
+                    return Core.Util.SoftLoadUrl(null, null, location.href.split("?")[0] + qs);
+                } else {
+                    return true;
+                }
+            },
+
+            /**
+             * Updates a given query string with a given name and value
+             *
+             * @param qs The whole querystring
+             * @param name the name of the query string parameter
+             * @param value the value of the query string parameter
+             */
+            UpdateQueryString: function (qs, name, value) {
+                if (value && value !== null) {
+                    value = value.toString();
+                    var match = RegExp("[?&]" + name + "=([^&]*)", 'gi').exec(qs);
+                    if (match !== null) {
+                        return qs.replace(new RegExp("([?&]" + name + "=)([^&]*)", 'gi'), "$1" + value.replace(/ /g, "+"));
+                    } else {
+                        var param = (qs.length > 0 ? "&" : "?");
+                        param += name + "=" + value.replace(/ /g, "+");
+                        return qs + param;
+                    }
+                } else {
+                    /* remove parameter if value null */
+                    qs = qs.replace(new RegExp("([?&]" + name + "=)([^&]*)"), "");
+                    if (qs[0] === "&") {
+                        qs = "?" + qs.slice(1);
+                    }
+
+                    return qs;
+                }
+            },
+
+            /**
+             * Extracts a value of a query string pair from the name
+             *
+             * @param name the key of the query string pair
+             */
+            GetParameterByName: function (name) {
+                var match = RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);
+                return match && decodeURIComponent(match[1].replace(/\+/g, " "));
+            },
+
+            /**
+             * Extracts a query string from given pairs and the current query string
+             *
+             * @param kvPairs The set of query string pairs
+             */
+            GetQueryStringFromPairs: function (kvPairs) {
+                var qs = location.search;
+                $.each(kvPairs, function (k, v) {
+                    qs = Core.Util.UpdateQueryString(qs, k, v);
+                });
+
+                return qs;
+            },
+
+            /**
+             * Sets a cookie
+             *
+             * @param key The cookie key
+             * @param value The cookie value
+             * @param expire The cookie expiration date
+             */
+            SetCookie: function (key, value, expire) {
+                var expiresDefault = 365;
+
+                if (!expire || typeof expire !== "number") {
+                    expire = expiresDefault;
+                }
+
+                if (key && value) {
+                    $.cookie(key, value, { expires: expire, path: "/" });
+                    return true;
+                } else {
+                    return false;
+                }
+            },
+
+            /**
+             * Gets a cookie
+             *
+             * @param key The cookie key
+             */
+            GetCookie: function (key) {
+                return $.cookie(key);
+            },
+
+            /**
+             * Sets a key value pair in localStorage
+             *
+             * @param key The stored key
+             * @param value The stored value
+             */
+            SetStorage: function (key, value) {
+                if (window.localStorage && Core.Util.CheckLocalStorageavailability()) {
+                    try {
+                        localStorage.setItem(key, value);
+                    } catch (err) {
+                        Core.Util.TrackException('Error to set value to local storage, key is "' + key + '", value is :"' + value + '", err is : ' + JSON.stringify(err) + '.');
+                    }
+                }
+            },
+            /**
+             * Checking if local storage can set value.
+             * Should help to catch issue with Safari private mode.
+             */
+            CheckLocalStorageavailability: function () {
+                if (!window.localStorage) {
+                    window.isLocalStorageAvailable = false;
+                } else if (typeof window.isLocalStorageAvailable === 'undefined') {
+                    try {
+                        localStorage.setItem('azure-test', 'test');
+
+                        localStorage.removeItem('azure-test');
+
+                        window.isLocalStorageAvailable = true;
+                    } catch (err) {
+                        window.isLocalStorageAvailable = false;
+                    }
+                }
+
+                return window.isLocalStorageAvailable;
+            },
+
+            /**
+             * Gets a value from localStorage
+             *
+             * @param key The stored key
+             */
+            GetStorage: function (key) {
+                var result = null;
+                if (window.localStorage && Core.Util.CheckLocalStorageavailability()) {
+                    var result = null;
+                    try {
+                        result = localStorage.getItem(key);
+                        return result;
+                    } catch (err) {
+                        Core.Util.TrackException('Error to get value by key from local storage, key is "' + key + '", err is : ' + JSON.stringify(err) + '.');
+                    }
+                }
+
+                return result;
+            },
+
+            /**
+             * Removes a key from localStorage
+             *
+             * @param key The stored key
+             */
+            RemoveStorage: function (key) {
+                if (window.localStorage && Core.Util.CheckLocalStorageavailability()) {
+                    try {
+                        localStorage.removeItem(key);
+
+                        return true;
+                    } catch (ex) {
+                        Core.Util.TrackException('Error to remove key from local storage, key is "' + key + '", err is : ' + JSON.stringify(err) + '.');
+                        return false;
+                    }
+                }
+            },
+
+            /**
+             * Convert a string to lowercase, and replace non-slug characters with dashes
+             */
+            Sluggify: function (string) {
+                return string.replace(/[,. :]/g, '-').toLowerCase();
+            },
+
+            /**
+             * Format a string replacing placeholders such as {0}, {1}, etc. by the provided values
+             */
+            FormatString: function () {
+                var s = arguments[0];
+                for (var i = 0; i < arguments.length - 1; i++) {
+                    var reg = new RegExp("\\{" + i + "\\}", "gm");
+                    s = s.replace(reg, arguments[i + 1]);
+                }
+
+                return s;
+            },
+
+            /**
+             * Track exception using Application Insight
+             */
+
+            TrackException: function (msg) {
+                if (window.appInsights) { // eslint-disable-line
+                    var schemaError = new Error(msg);
+
+                    window.appInsights.trackException(schemaError);
+                }
+            }
+        };
+    })();
+
+})(jQuery, Core);
+</script>
+    <script type="text/javascript">/* global jQuery, Acom */
+
+(function ($, global, Core) {
+    var $body = $('body'),
+        $zoneTabs = $('.zone'),
+        $zonetabsa = $('.zone a'),
+        zoneQueryString = "", //qs2object(global.location.search).zone,
+        $refreshDropdown = $('#refresh'),
+        pagination = $('[data-control="pagination"]'),
+        paginationPageSize = 10,
+        $historyErrorMessage = $('#history-error-message'),
+        historyPageNumber = 1,
+        historyRegion = 'all',
+        historyService = 'all',
+        historyDate = 'recent',
+        historyContainer = $('#history-results-container'),
+        dropdownHistoryRegion = $('#wa-dropdown-history-region'),
+        dropdownHistoryService = $('#wa-dropdown-service'),
+        dropdownHistoryDate = $('#wa-dropdown-date'),
+        timer,
+        statusRegionItem = Core.Util.GetStorage('status-region'),
+        statusRefreshItem = Core.Util.GetStorage('statusRefresh');
+
+    if (global.location.hash === '#history') {
+        global.location = global.location.pathname + 'history/'; // eslint-disable-line no-param-reassign
+    }
+
+    function changeRefresh(time) {
+        Core.Util.SetStorage('statusRefresh', time);
+
+        if ($refreshDropdown.length > 0) {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(function () {
+                window.location = window.location;
+            }, time);
+        }
+    }
+
+    function updateZone(zone) {
+        // Default to the first rendered tab when no zone is supplied, or when a
+        // stored zone from another status view (e.g. "current-impact" on IndexV3)
+        // doesn't exist on this page. This lets both IndexV3 and the
+        // shdRefreshFlag=false view share this single script.
+        var currentZone = zone;
+        if (!currentZone || $('.status-table[data-zone-name="' + currentZone + '"]').length === 0) {
+            currentZone = $zoneTabs.first().data('zone-name');
+        }
+
+        Core.Util.SetStorage('status-region', currentZone);
+
+        // hide and show appropriate tables
+        $('.status-table').css('display', 'none').removeClass('active');
+        $('.status-table[data-zone-name="' + currentZone + '"]').addClass('active').css('display', 'table');
+
+
+        // update the active tab
+        $zoneTabs.removeClass('active');
+        $zonetabsa.attr('aria-selected', 'false');
+        $('.zone[data-zone-name="' + currentZone + '"]').addClass('active');
+        $('.zone[data-zone-name="' + currentZone + '"] a').attr('aria-selected', 'true');
+    }
+
+    // check for filtered results based on query string or local storage else default to first zone
+    if (zoneQueryString) {
+        updateZone(zoneQueryString);
+    } else if (statusRegionItem) {
+        updateZone(statusRegionItem);
+    } else {
+        updateZone($zoneTabs.first().data('zone-name'));
+    }
+
+    // event listeners
+    $body.on('click', '.zone', function (e) {
+        updateZone($(this).data('zone-name'));
+        e.preventDefault();
+    });
+
+    // if there are zones with issues, show the first tab with impacted regions and services
+    if ($('.zone.impacted').length > 0) {
+        $('.zone.impacted').eq(0).trigger('click');
+    }
+
+    // get and set page refresh time in local storage and dropdown,
+    if (statusRefreshItem && typeof statusRefreshItem === 'number' && !isNaN(statusRefreshItem)) { // eslint-disable-line
+        $refreshDropdown.find('option[value="' + statusRefreshItem + '"]').attr('selected', 'selected');
+        changeRefresh(statusRefreshItem);
+    } else {
+        changeRefresh($refreshDropdown.val());
+    }
+
+    $refreshDropdown.on('change', function () {
+        changeRefresh($(this).find('option:selected').val());
+    });
+
+
+    // get it started!
+    updateZone($('.zone.active').data('zone-name'));
+
+ /** Start History **/
+
+    function renderHistoryResultsError() {
+        historyContainer.html('');
+        $historyErrorMessage.attr('aria-hidden', false).removeClass('hide');
+    }
+
+    /** Results success callback */
+    function renderHistoryResultsSuccess(data) {
+        if (data && data.length > 0) {
+            historyContainer.html(data);
+            $historyErrorMessage.attr('aria-hidden', true).addClass('hide');
+            paginate(); // eslint-disable-line no-use-before-define
+        } else {
+            renderHistoryResultsError();
+        }
+
+        if (historyDate === 'recent') {
+            pagination.hide();
+        } else {
+            pagination.show();
+        }
+    }
+
+    /** Ajax call to get fresh results */
+    function renderHistoryResults() {
+        historyContainer.html('').html('<div class="wa-loader"></div>');
+        Acom.Util.Render.StatusHistoryResults(historyService, historyRegion, historyDate, historyPageNumber, renderHistoryResultsSuccess, renderHistoryResultsError);
+    }
+
+    // history page functionality
+    function updatePage(e, page) {
+        historyPageNumber = page;
+        renderHistoryResults();
+    }
+
+    function paginate() {
+        pagination.off('paged.pagination');
+        pagination.data({ items: $('.wa-historyResult-count').val(), pagesize: paginationPageSize }).trigger('page.pagination', historyPageNumber);
+        pagination.on('paged.pagination', updatePage);
+    }
+
+    /** Results error callback */
+
+    /** Updates the region selection for history filtering */
+    function changeHistoryRegion() {
+        historyRegion = this.value;
+        historyPageNumber = 1;
+        renderHistoryResults();
+    }
+
+    /** Updates the service selection for history filtering */
+    function changeHistoryService() {
+        historyService = this.value;
+        historyPageNumber = 1;
+        renderHistoryResults();
+    }
+
+    /** Updates the service selection for history filtering */
+    function changeHistoryDate() {
+        historyDate = this.value;
+        historyPageNumber = 1;
+        renderHistoryResults();
+    }
+
+    // History Tab
+    dropdownHistoryRegion.on('change', changeHistoryRegion);
+    dropdownHistoryService.on('change', changeHistoryService);
+    dropdownHistoryDate.on('change', changeHistoryDate);
+
+    // Toggle status history card chevron
+    $('.incident-history-header').click(function () {
+        $(this).find('.chevron-down, .chevron-up').toggle();
+    });
+
+ /** End History **/
+})(jQuery, window, window.Core);
+</script>
+
+
+
+</body>
+</html>
+

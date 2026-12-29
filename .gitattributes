@@ -1,0 +1,4 @@
+
+# Evidence snapshots are immutable; never apply text conversion.
+evaluation/source_snapshots/**/*.bin binary
+evaluation/source_snapshots/**/*.json -text

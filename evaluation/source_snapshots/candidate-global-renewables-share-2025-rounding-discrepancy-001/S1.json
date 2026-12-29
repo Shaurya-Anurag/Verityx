@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-global-renewables-share-2025-rounding-discrepancy-001",
+  "source_id": "S1",
+  "captured_at": "2026-12-27T20:54:50Z",
+  "sha256": "5e556d4105f5c9dc8183179711cf14ac928d37b23feeb486697b8e9e6b9b62f7",
+  "snapshot_path": "evaluation/source_snapshots/candidate-global-renewables-share-2025-rounding-discrepancy-001/S1.bin",
+  "final_url": "https://www.eia.gov/TODAYinENERGY/detail.php?id=68525",
+  "http_status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "content_length": 54142,
+  "etag": null,
+  "last_modified": null
+}

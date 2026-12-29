@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-python315-final-release-date-001",
+  "source_id": "S1",
+  "captured_at": "2026-12-27T20:55:06Z",
+  "sha256": "ed4671868846f3fe9456c2fc3c7191657f6478969185be24919e7e351c72a0f5",
+  "snapshot_path": "evaluation/source_snapshots/candidate-python315-final-release-date-001/S1.bin",
+  "final_url": "https://www.python.org/downloads/release/python-3150/",
+  "http_status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "content_length": 53978,
+  "etag": null,
+  "last_modified": null
+}

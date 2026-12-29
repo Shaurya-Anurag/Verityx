@@ -1,0 +1,14 @@
+{
+  "schema_version": "verityx_source_capture_v1",
+  "candidate_id": "candidate-india-107th-amendment-commencement-date-001",
+  "source_id": "S1",
+  "captured_at": "2026-12-27T21:03:16Z",
+  "sha256": "551aa070cc213443745712ee2b70f1df344e12f0359ec9fd7fac2876af604252",
+  "snapshot_path": "evaluation/source_snapshots/candidate-india-107th-amendment-commencement-date-001/S1.bin",
+  "final_url": "https://egazette.gov.in/WriteReadData/2026/278700.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "content_length": 1093290,
+  "etag": "\"e96695eb388add1:0\"",
+  "last_modified": "Sat, 12 Dec 2026 13:01:36 GMT"
+}
