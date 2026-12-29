@@ -24,8 +24,13 @@ def validate_dataset(
     for field in ("dataset_id", "version", "status"):
         if field in payload and (not isinstance(payload[field], str) or not payload[field].strip()):
             errors.append(f"dataset.{field} must be a non-empty string")
-    if payload.get("status") not in {"development", "pilot_not_benchmark", "frozen"}:
-        errors.append("dataset.status must be development, pilot_not_benchmark, or frozen")
+    status = payload.get("status")
+    if not isinstance(status, str) or status not in {
+        "development", "pilot_not_benchmark", "frozen"
+    }:
+        errors.append(
+            "dataset.status must be development, pilot_not_benchmark, or frozen"
+        )
     if require_reviewed:
         review = payload.get("annotation_review")
         if not isinstance(review, dict) or review.get("method") != "two_independent_annotators_with_adjudication":
@@ -58,9 +63,13 @@ def validate_dataset(
 
         if not isinstance(case.get("claim"), str) or len(case["claim"].strip()) < 8:
             errors.append(f"{prefix}.claim must contain at least 8 characters")
-        if case.get("split") not in SPLITS:
+        split = case.get("split")
+        if not isinstance(split, str) or split not in SPLITS:
             errors.append(f"{prefix}.split must be one of {sorted(SPLITS)}")
-        if require_annotations and case.get("gold_status") not in LABELS:
+        gold_status = case.get("gold_status")
+        if require_annotations and (
+            not isinstance(gold_status, str) or gold_status not in LABELS
+        ):
             errors.append(f"{prefix}.gold_status is missing or invalid")
 
         annotation = case.get("annotation")
