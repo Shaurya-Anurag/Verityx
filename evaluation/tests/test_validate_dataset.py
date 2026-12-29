@@ -78,6 +78,25 @@ class DatasetValidationTests(unittest.TestCase):
         data["cases"][0]["annotation"]["annotator_count"] = True
         self.assertTrue(any("positive integer" in e for e in validate_dataset(data)))
 
+
+    def test_non_string_status_is_rejected_without_crashing(self):
+        data = copy.deepcopy(self.fixture)
+        data["status"] = ["pilot_not_benchmark"]
+        errors = validate_dataset(data)
+        self.assertTrue(any("dataset.status" in error for error in errors))
+
+    def test_non_string_split_is_rejected_without_crashing(self):
+        data = copy.deepcopy(self.fixture)
+        data["cases"][0]["split"] = {"value": "test"}
+        errors = validate_dataset(data)
+        self.assertTrue(any("cases[0].split" in error for error in errors))
+
+    def test_non_string_gold_status_is_rejected_without_crashing(self):
+        data = copy.deepcopy(self.fixture)
+        data["cases"][0]["gold_status"] = ["current"]
+        errors = validate_dataset(data)
+        self.assertTrue(any("gold_status" in error for error in errors))
+
     def test_unknown_dataset_status_is_rejected(self):
         data = copy.deepcopy(self.fixture)
         data["status"] = "benchmark_ready"
