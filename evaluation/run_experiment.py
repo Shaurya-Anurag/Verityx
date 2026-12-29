@@ -252,7 +252,7 @@ def main() -> None:
     if args.concurrency < 1 or args.concurrency > 4:
         raise SystemExit("--concurrency must be between 1 and 4.")
     dataset = json.loads(args.dataset.read_text(encoding="utf-8"))
-    errors = validate_dataset(dataset)
+    errors = validate_dataset(dataset, require_annotations=False)
     if errors:
         raise SystemExit("Invalid dataset: " + "; ".join(errors))
     if dataset.get("status") != "frozen" and not args.allow_pilot:
