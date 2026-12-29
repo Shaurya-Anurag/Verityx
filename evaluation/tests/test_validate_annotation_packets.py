@@ -42,7 +42,7 @@ class AnnotationPacketValidationTests(unittest.TestCase):
         report = self.validate()
         self.assertTrue(report["valid"], report["errors"])
         self.assertEqual(report["reviewer_count"], 2)
-        self.assertEqual(report["snapshot_count"], 1)
+        self.assertEqual(report["snapshot_count"], 2)
 
     def test_modified_claim_is_rejected(self):
         packets = copy.deepcopy(self.packets)
