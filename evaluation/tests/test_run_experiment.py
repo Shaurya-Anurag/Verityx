@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from evaluation.run_experiment import assess_case, build_evidence, build_messages, build_run_metadata, run
+from evaluation.validate_dataset import validate_dataset
 
 
 class ExperimentRunnerTests(unittest.TestCase):
@@ -12,6 +13,24 @@ class ExperimentRunnerTests(unittest.TestCase):
     def setUpClass(cls):
         path = Path(__file__).resolve().parents[1] / "datasets" / "temporal_pilot_v0.1.json"
         cls.case = json.loads(path.read_text(encoding="utf-8"))["cases"][0]
+
+    def test_pre_annotation_dataset_passes_runner_validation(self):
+        dataset = {
+            "dataset_id": "pre_annotation_fixture",
+            "version": "0.1.0",
+            "status": "development",
+            "cases": [{
+                "id": "case-1",
+                "claim": "A test claim",
+                "evidence_snapshot": [{
+                    "title": "Source",
+                    "url": "https://example.org",
+                    "domain": "example.org",
+                    "passages": ["A supporting passage."],
+                }],
+            }],
+        }
+        self.assertEqual(validate_dataset(dataset, require_annotations=False), [])
 
     def test_evidence_prompt_injection_remains_untrusted_user_data(self):
         case = {
