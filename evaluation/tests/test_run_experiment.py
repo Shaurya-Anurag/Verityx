@@ -21,13 +21,16 @@ class ExperimentRunnerTests(unittest.TestCase):
             "status": "development",
             "cases": [{
                 "id": "case-1",
-                "claim": "A test claim",
+                "claim": "A sufficiently detailed test claim",
+                "split": "development",
                 "evidence_snapshot": [{
+                    "source_id": "source-1",
                     "title": "Source",
                     "url": "https://example.org",
                     "domain": "example.org",
                     "passages": ["A supporting passage."],
                 }],
+                "provenance": {"origin": "unit_test_fixture"},
             }],
         }
         self.assertEqual(validate_dataset(dataset, require_annotations=False), [])
