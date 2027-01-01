@@ -38,11 +38,20 @@ class AnnotationPacketValidationTests(unittest.TestCase):
             Path("unused-snapshot-root"),
         )
 
-    def test_exported_packets_validate(self):
+    def test_exported_packets_validate_without_split(self):
+        for packet in self.packets:
+            self.assertNotIn("split", packet["cases"][0])
         report = self.validate()
         self.assertTrue(report["valid"], report["errors"])
         self.assertEqual(report["reviewer_count"], 2)
         self.assertEqual(report["snapshot_count"], 2)
+
+    def test_split_leakage_is_rejected(self):
+        packets = copy.deepcopy(self.packets)
+        packets[0]["cases"][0]["split"] = self.dataset["cases"][0]["split"]
+        report = self.validate(packets=packets)
+        self.assertFalse(report["valid"])
+        self.assertTrue(any("unexpected field: split" in e for e in report["errors"]))
 
     def test_modified_claim_is_rejected(self):
         packets = copy.deepcopy(self.packets)
