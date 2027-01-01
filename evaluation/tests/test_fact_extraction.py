@@ -281,8 +281,56 @@ class FocalEntitySubjectCanonicalizationTests(unittest.TestCase):
     def test_rejects_quote_without_focal_entity(self):
         from evaluation.fact_extraction import canonicalize_focal_entity_subjects
         facts = [{"subject": "maintenance release of Project Atlas-0014", "quote": "The maintenance release was published on 2025-11-28."}]
-        with self.assertRaisesRegex(ValueError, "quote does not prove"):
+        with self.assertRaisesRegex(ValueError, "does not establish a local controlled-event association"):
             canonicalize_focal_entity_subjects(facts, "Project Atlas-0014")
+
+
+class AdversarialFocalSubjectPolicyTests(unittest.TestCase):
+    def test_hand_authored_adversarial_cases_match_policy_expectations(self):
+        import json
+        from pathlib import Path
+        from evaluation.fact_extraction import canonicalize_focal_entity_subjects
+
+        cases_path = Path(__file__).resolve().parents[1] / "adversarial_subject_cases.json"
+        cases = json.loads(cases_path.read_text(encoding="utf-8"))
+        mismatches = []
+        for case in cases:
+            fact = {"subject": case["subject"], "quote": case["quote"]}
+            try:
+                canonicalize_focal_entity_subjects([fact], case["focal"])
+                observed = "accept"
+            except ValueError:
+                observed = "reject"
+            if observed != case["expected"]:
+                mismatches.append((case["id"], case["expected"], observed))
+        self.assertEqual(mismatches, [])
+
+    def test_rejects_focal_entity_in_separate_sentence(self):
+        from evaluation.fact_extraction import canonicalize_focal_entity_subjects
+        fact = {
+            "subject": "maintenance release",
+            "quote": "Project Atlas was discussed. The maintenance release of Project Borealis was published.",
+        }
+        with self.assertRaisesRegex(ValueError, "local controlled-event association"):
+            canonicalize_focal_entity_subjects([fact], "Project Atlas")
+
+    def test_accepts_joint_entity_association(self):
+        from evaluation.fact_extraction import canonicalize_focal_entity_subjects
+        fact = {
+            "subject": "stable release",
+            "quote": "The stable release of Project Atlas and Project Borealis was published.",
+        }
+        result = canonicalize_focal_entity_subjects([fact], "Project Atlas")
+        self.assertEqual(result[0]["subject"], "Project Atlas")
+
+    def test_does_not_mutate_input_facts(self):
+        from evaluation.fact_extraction import canonicalize_focal_entity_subjects
+        fact = {
+            "subject": "maintenance release",
+            "quote": "The maintenance release of Project Atlas was published on 2025-11-28.",
+        }
+        canonicalize_focal_entity_subjects([fact], "Project Atlas")
+        self.assertEqual(fact["subject"], "maintenance release")
 
 
 if __name__ == "__main__":
