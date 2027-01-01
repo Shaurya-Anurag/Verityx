@@ -74,9 +74,9 @@ def main() -> None:
         dataset = json.loads(args.dataset.read_text(encoding="utf-8"))
         packet = build_annotation_packet(dataset, args.annotator_id)
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        with args.output.open("x", encoding="utf-8", newline="\\n") as handle:
+        with args.output.open("x", encoding="utf-8", newline="\n") as handle:
             json.dump(packet, handle, ensure_ascii=False, indent=2)
-            handle.write("\\n")
+            handle.write("\n")
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         raise SystemExit(str(exc))
     print(f"Exported {len(packet['cases'])} blinded cases for {packet['annotator_id']} to {args.output}")
