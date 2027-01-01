@@ -314,7 +314,7 @@ def canonicalize_focal_entity_subjects(facts: list[dict[str, Any]], focal_entity
         association_found = False
         if event_match:
             tail = quote[event_match.end():]
-            entity_match = entity_pattern.search(tail)
+            entity_match = entity_pattern.match(tail)
             if entity_match:
                 continuation = tail[entity_match.end():]
                 association_found = bool(continuation_pattern.match(continuation))
