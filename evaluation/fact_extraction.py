@@ -279,25 +279,57 @@ def canonicalize_controlled_fact_labels(facts: list[dict[str, Any]]) -> list[dic
 
 
 def canonicalize_focal_entity_subjects(facts: list[dict[str, Any]], focal_entity: str) -> list[dict[str, Any]]:
-    """Canonicalize controlled event subjects only when the exact quote proves scope."""
+    """Normalize controlled event subjects only when the quote locally binds the event to the focal entity.
+
+    The policy recognizes a narrow construction: a controlled release phrase
+    followed by "of <focal entity>", with the entity boundary immediately
+    followed by a predicate/terminator or an explicit joint-entity conjunction.
+    Mere co-occurrence anywhere in the quote is insufficient. This is
+    deterministic scope validation, not semantic truth adjudication.
+    """
     if not isinstance(focal_entity, str) or not focal_entity.strip():
         raise ValueError("focal_entity must be non-empty")
     labels = ("stable", "alpha", "beta", "maintenance", "release-candidate")
-    pattern = re.compile(r"\b(" + "|".join(re.escape(x) for x in labels) + r")\s+release\b", re.IGNORECASE)
+    event_pattern = re.compile(
+        r"\b(" + "|".join(re.escape(x) for x in labels) + r")\s+release\s+of\s+",
+        re.IGNORECASE,
+    )
+    entity_pattern = re.compile(
+        r"(?<![A-Za-z0-9])" + re.escape(focal_entity) + r"(?![A-Za-z0-9])",
+        re.IGNORECASE,
+    )
+    continuation_pattern = re.compile(
+        r"^\s*(?:(?:and|&)\s+(?:the\s+)?Project\s+[A-Z][A-Za-z0-9-]*"
+        r"(?=\s+(?:was|were|is|are|has|had)\b|[.,;:]|$)"
+        r"|(?:was|were|is|are|has|had|will|would|did|does|do|,|\.|;|:|$))",
+        re.IGNORECASE,
+    )
     result = []
     for index, fact in enumerate(facts):
         item = dict(fact)
         subject, quote = item.get("subject", ""), item.get("quote", "")
-        if subject == focal_entity:
-            result.append(item)
-            continue
-        match = pattern.search(quote)
-        if not match or focal_entity.casefold() not in quote.casefold():
-            raise ValueError(f"facts[{index}] quote does not prove a controlled event subject for focal entity {focal_entity!r}")
-        event = (match.group(1) + " release").casefold()
+        if not isinstance(quote, str):
+            raise ValueError(f"facts[{index}] quote must be a string")
+        event_match = event_pattern.search(quote)
+        association_found = False
+        if event_match:
+            tail = quote[event_match.end():]
+            entity_match = entity_pattern.search(tail)
+            if entity_match:
+                continuation = tail[entity_match.end():]
+                association_found = bool(continuation_pattern.match(continuation))
+        if not association_found:
+            raise ValueError(
+                f"facts[{index}] quote does not establish a local controlled-event "
+                f"association with focal entity {focal_entity!r}"
+            )
+        event = (event_match.group(1) + " release").casefold()
         accepted = {event, (event + " of " + focal_entity).casefold()}
         if not isinstance(subject, str) or subject.strip().casefold() not in accepted:
-            raise ValueError(f"facts[{index}] subject {subject!r} is not a recognized controlled event subject for focal entity {focal_entity!r}")
+            raise ValueError(
+                f"facts[{index}] subject {subject!r} is not a recognized controlled "
+                f"event subject for focal entity {focal_entity!r}"
+            )
         item["subject"] = focal_entity
         result.append(item)
     return result
