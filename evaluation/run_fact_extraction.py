@@ -133,7 +133,9 @@ def extract_case(
             try:
                 if scope_error:
                     raise ValueError(f"focal entity scope unresolved: {scope_error}")
-                validated = validate_extracted_facts(parsed, sources)
+                # Validate against the exact passages shown to the model. Using the unfiltered
+                # source would allow quotes from excluded distractor passages to pass.
+                validated = validate_extracted_facts(parsed, filtered_sources)
                 validated["facts"] = canonicalize_controlled_fact_labels(
                     validated["facts"]
                 )
