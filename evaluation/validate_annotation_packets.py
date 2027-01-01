@@ -292,7 +292,7 @@ def main() -> None:
     rendered = json.dumps(report, indent=2, ensure_ascii=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        with args.output.open("x", encoding="utf-8", newline="\\n") as handle:
+        with args.output.open("x", encoding="utf-8", newline="\n") as handle:
             handle.write(rendered + "\\n")
     print(rendered)
 
