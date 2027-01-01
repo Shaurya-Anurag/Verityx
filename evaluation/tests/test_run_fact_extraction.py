@@ -109,6 +109,41 @@ class FactExtractionRunnerTests(unittest.TestCase):
         self.assertNotIn("Borealis", sent["sources"][0]["text"])
         self.assertEqual(row["validation_status"], "passed")
 
+    def test_runner_rejects_quote_from_filtered_out_distractor_passage(self):
+        case = {
+            "id": "scope-quote-test",
+            "claim": "What was the release date for Project Atlas-0001?",
+            "evidence_snapshot": [{
+                "source_id": "S1",
+                "title": "record",
+                "url": "https://example.test",
+                "domain": "example.test",
+                "passages": [
+                    "Project Atlas-0001 was released on 2026-01-23.",
+                    "Project Borealis-0001 was released on 2027-10-27.",
+                ],
+            }],
+        }
+        # The model is given only the Atlas passage, but attempts to cite the
+        # excluded Borealis passage while labelling the fact as Atlas.
+        payload = {"facts": [{
+            "source_id": "S1",
+            "subject": "Project Atlas-0001",
+            "event_type": "release",
+            "predicate": "release date",
+            "value": "2027-10-27",
+            "quote": "Project Borealis-0001 was released on 2027-10-27.",
+        }]}
+        row = extract_case(
+            self.mock_client(json.dumps(payload)), case,
+            endpoint="http://localhost:11434/api/chat", model="qwen3:4b",
+            timeout_seconds=300, temperature=0.1, max_tokens=700,
+        )
+        self.assertEqual(row["execution_status"], "completed")
+        self.assertEqual(row["validation_status"], "failed")
+        self.assertEqual(row["error_type"], "validation_error")
+        self.assertIn("exact substring", row["error"])
+
     def test_runner_rejects_fact_subject_outside_focal_entity(self):
         case = {
             "id": "scope-test",
