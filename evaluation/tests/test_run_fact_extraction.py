@@ -69,7 +69,7 @@ class FactExtractionRunnerTests(unittest.TestCase):
             "evidence_snapshot": [{
                 **self.case["evidence_snapshot"][0],
                 "passages": [
-                    "Python 3.14.0 stable release date: Oct. 7, 2025."
+                    "Python 3.14.0 stable release. Release date: Oct. 7, 2025."
                 ],
             }],
         }
