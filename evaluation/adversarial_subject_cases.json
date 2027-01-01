@@ -1,0 +1,66 @@
+[
+  {
+    "id": "ADV-01",
+    "focal": "Project Atlas",
+    "subject": "maintenance release",
+    "quote": "The maintenance release of Project Atlas was published on 2025-11-28.",
+    "expected": "accept",
+    "reason": "Direct entity-event association"
+  },
+  {
+    "id": "ADV-02",
+    "focal": "Project Atlas",
+    "subject": "maintenance release",
+    "quote": "Project Borealis published its maintenance release. Project Atlas was mentioned separately.",
+    "expected": "reject",
+    "reason": "Different entity owns event"
+  },
+  {
+    "id": "ADV-03",
+    "focal": "Project Atlas",
+    "subject": "maintenance release",
+    "quote": "Project Atlas was discussed at the meeting. The maintenance release of Project Borealis was published.",
+    "expected": "reject",
+    "reason": "Cross-sentence co-occurrence"
+  },
+  {
+    "id": "ADV-04",
+    "focal": "Project Atlas",
+    "subject": "beta release",
+    "quote": "The beta release of Project Atlas was not published on 2025-11-28.",
+    "expected": "accept",
+    "reason": "Entity association exists, although the proposition is negated; normalization alone should not decide truth"
+  },
+  {
+    "id": "ADV-05",
+    "focal": "Project Atlas",
+    "subject": "stable release",
+    "quote": "The stable release of Project Borealis was published. Project Atlas did not have a stable release.",
+    "expected": "reject",
+    "reason": "Competing entity and explicit negation"
+  },
+  {
+    "id": "ADV-06",
+    "focal": "Project Atlas",
+    "subject": "alpha release",
+    "quote": "The alpha release of Project Atlas was published, according to the announcement.",
+    "expected": "accept",
+    "reason": "Direct association with attribution"
+  },
+  {
+    "id": "ADV-07",
+    "focal": "Project Atlas",
+    "subject": "maintenance release",
+    "quote": "The maintenance release of Project Atlas successor Project Borealis was published.",
+    "expected": "reject",
+    "reason": "Entity boundary ambiguity"
+  },
+  {
+    "id": "ADV-08",
+    "focal": "Project Atlas",
+    "subject": "stable release",
+    "quote": "The stable release of Project Atlas and Project Borealis was published.",
+    "expected": "accept",
+    "reason": "Joint association"
+  }
+]
