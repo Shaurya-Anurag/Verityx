@@ -21,7 +21,8 @@ PACKET_FIELDS = {
     "schema_version", "dataset", "annotator_id", "instructions", "cases"
 }
 METADATA_FIELDS = {"dataset_id", "version", "sha256", "case_count"}
-CASE_FIELDS = {"id", "split", "claim", "evidence_snapshot"}
+# Reviewer packets intentionally omit split to avoid leaking dataset-author intent.
+CASE_FIELDS = {"id", "claim", "evidence_snapshot"}
 PUBLIC_SOURCE_FIELDS = {
     "source_id", "title", "url", "domain", "captured_at", "passages"
 }
@@ -179,9 +180,6 @@ def validate_annotation_packets(
             if packet_case.get("claim") != source_case["claim"]:
                 errors.append(f"{cp} claim does not match source dataset")
                 content_ok = False
-            if packet_case.get("split") != source_case["split"]:
-                errors.append(f"{cp} split does not match source dataset")
-                content_ok = False
 
             actual_sources = packet_case.get("evidence_snapshot")
             if not isinstance(actual_sources, list):
@@ -294,8 +292,8 @@ def main() -> None:
     rendered = json.dumps(report, indent=2, ensure_ascii=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        with args.output.open("x", encoding="utf-8", newline="\n") as handle:
-            handle.write(rendered + "\n")
+        with args.output.open("x", encoding="utf-8", newline="\\n") as handle:
+            handle.write(rendered + "\\n")
     print(rendered)
 
     if not report["valid"]:
