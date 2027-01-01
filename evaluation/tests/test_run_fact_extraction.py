@@ -61,9 +61,21 @@ class FactExtractionRunnerTests(unittest.TestCase):
         self.assertEqual(len(metadata["prompt"]["sha256"]), 64)
 
     def test_success_records_raw_and_validated_facts_and_metrics(self):
+        # Keep the quoted date in the same passage supplied to the model.
+        # The runner must not accept quotes from passages removed by focal-entity
+        # filtering, even when those passages belong to the same source.
+        case = {
+            **self.case,
+            "evidence_snapshot": [{
+                **self.case["evidence_snapshot"][0],
+                "passages": [
+                    "Python 3.14.0 stable release date: Oct. 7, 2025."
+                ],
+            }],
+        }
         client = self.mock_client(self.valid_content())
         row = extract_case(
-            client, self.case, endpoint="http://localhost:11434/api/chat",
+            client, case, endpoint="http://localhost:11434/api/chat",
             model="qwen3:4b", timeout_seconds=300, temperature=0.1, max_tokens=700,
         )
         self.assertEqual(row["execution_status"], "completed")
